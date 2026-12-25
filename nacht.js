@@ -29,7 +29,7 @@ function initNacht(E){
     const wagen=(x,y,z,c,s,l,b,hy,eigen)=>{for(const u of[1,-1]){punt(x+c*l-s*b*u,y+hy,z+s*l+c*b*u,1,.95,.82);punt(x-c*l-s*b*u,y+hy+.1,z-s*l+c*b*u,.75,.04,.02)}add(x+c*(l+.1),y+hy+.15,z+s*(l+.1),38,[14,13,11],.02,c*.985,-.17,s*.985,.8);if(eigen&&L.length)L[L.length-1][0]=-999};
     for(const o of E.verkeer.VT){if(o.wrak||!o.g.visible)continue;const c=Math.cos(o.yaw),s=-Math.sin(o.yaw);if(!o.speler)wagen(o.x,o.y,o.z,c,s,o.L,o.B*.72,o.L>3?.85:.62);if(o.sir){const f=(o.t*2.4)%1;add(o.x,o.y+o.hoog+.5,o.z,24,(f*8%1)<.62?[.5,1.3,6.5]:[.05,.1,.6],.03)}}
     const a=E.auto;if(a)wagen(a.p.x,a.p.y,a.p.z,Math.cos(a.r),-Math.sin(a.r),a.L||2.1,.66,.62,true);
-    const e=E.verkeer.heli;if(e.g.visible)add(e.tx,H(e.tx,e.tz)+9,e.tz,13,[5,5.6,6.6],.012,0,-1,0,.86);
+    const e=E.verkeer.heli;if(e.bm.visible)add(e.tx,H(e.tx,e.tz)+9,e.tz,13,[5,5.6,6.6],.012,0,-1,0,.86);
     for(const[dx,dz]of[[20,14],[-16,20]])add(K[1]+dx,kg+1,K[2]+dz,52,[7,4.9,2.7],.006,-dx/36,.76,-dz/36,.45);
     for(const x of extra)add(...x);
     L.sort((p,q)=>p[0]-q[0]);const m=Math.min(NL,L.length);for(let i=0;i<m;i++){const o=L[i];U.dP.value[i].set(o[1],o[2],o[3],o[4]);U.dD.value[i].set(o[5],o[6],o[7],o[8]);U.dC.value[i].set(o[9][0]*n,o[9][1]*n,o[9][2]*n,o[10])}U.dN.value=m;pg.setDrawRange(0,q);pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true}

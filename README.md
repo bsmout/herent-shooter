@@ -77,3 +77,7 @@ Snelheid: de tabel `LV` in `game.js` regelt per trede beeldpunten, zicht, bomen,
 Opdrachten 6 tot 8 (gemeentehuis, race, KFC Herent) staan ook in `opdracht.js`; `fietsroute` zoekt de route van de race over alle open wegen en paden.
 
 Brug over de spoorweg (Rijweg): `brug` en `dek` in `world.js`. `H(x,z)` geeft het wegdek, `H(x,z,y)` de grond eronder voor wie lager dan het dek zit. `vloer(x,z)` geeft de dikte van het wegdek. Brandweerwagens staan enkel op straat bij brand (`wegB` in `verkeer.js`).
+
+Helikopters: vanaf golf 2 vliegt de politiehelikopter mee, vanaf golf 3 (niet tijdens opdrachten) een vijandelijke die op de speler schiet. Beide zijn neer te schieten (`heliPijn`, `stort` in `verkeer.js`): ze roken, tollen brandend naar beneden en ontploffen; na een tijd komt er een nieuwe. Een raket buigt bij naar de helikopter waarop je mikt.
+
+Geleende gevels: `tools/gevels/straat2.py <map>` verdeelt de 45 gave gevels uit `bron` in `gevels.json` over huizen zonder eigen foto (`v:1`), alleen als breedte en hoogte passen en nooit dezelfde binnen 45 m. De gevel is dus echt Herents, maar niet die van dat huis zelf. De gordijnen achter de getekende ramen komen uit dezelfde foto's; grijze grond op de luchtfoto krijgt klinkers, tegels of asfalt.

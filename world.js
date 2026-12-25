@@ -24,7 +24,9 @@ class Geo{
 const lin=h=>new THREE.Color(h).toArray();
 
 // Ramen, deuren en poorten. Masker: R = muur (half = deurkleur), G = glas, B = opening met diepte
-function facadeAtlas(){
+function facadeAtlas(foto){
+  // echte gordijnen achter glas: [x,y,b,h] in gevels.jpg (0) en gevels2.jpg (1)
+  const RUIT=[[0,3416,974,24,56],[1,3779,1231,15,46],[1,3809,1231,17,46],[1,3842,1231,17,46],[1,3872,1231,18,46],[0,3630,813,20,46]];let rn=0;
   const S=1024,mask=canvas(S*4,S*2,g=>{g.fillStyle='#f00';g.fillRect(0,0,S*4,S*2)}),m=mask.getContext('2d');
   const col=canvas(S*4,S*2,g=>{
     g.fillStyle='#fff';g.fillRect(0,0,S*4,S*2);
@@ -32,8 +34,7 @@ function facadeAtlas(){
     const stone=(x,y,w,h)=>{R(g,x,y,w,h,'#82878a');for(let i=0;i<w*h/60;i++)R(g,x+rnd()*w,y+rnd()*h,2,2,rnd()<.5?'#6f7578':'#969b9d');R(g,x,y,w,3,'#b4b9ba');R(m,x,y,w,h,'#000');R(m,x,y,w,h,'#000');const q=g.createLinearGradient(0,y+h,0,y+h+34);q.addColorStop(0,'#666');q.addColorStop(1,'#fff');R(g,x,y+h,w,34,q)};
     const glass=(x,y,w,h,cur)=>{R(m,x,y,w,h,'#0ff');const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#15181a');q.addColorStop(.55,'#2b2a27');q.addColorStop(1,'#16171a');R(g,x,y,w,h,q);
       R(g,x+w*.1,y+h*.66,w*.8,h*.34,'#1f1c19');
-      if(cur===1){for(let i=0;i<w;i+=2){const t=i/w,k=t<.27||t>.73;if(k){const v=165+45*Math.sin(i*.33)+rnd()*12|0;R(g,x+i,y,2,h,`rgb(${v},${v-5},${v-16})`)}}}
-      if(cur===2){for(let i=0;i<w;i+=2){const v=175+25*Math.sin(i*.21)+rnd()*10|0;R(g,x+i,y+h*.42,2,h*.58,`rgba(${v},${v},${v-5},.82)`)}}
+      if(cur){const r=RUIT[(rn+=3)%RUIT.length];g.imageSmoothingQuality='high';g.drawImage(foto[r[0]],r[1],r[2],r[3],r[4],x,y,w,h);g.globalCompositeOperation='saturation';R(g,x,y,w,h,'rgba(128,124,118,.7)');g.globalCompositeOperation='source-over';for(let i=0;i<w*h/90;i++)R(g,x+rnd()*w,y+rnd()*h,2,3,rnd()<.5?'#0000000c':'#ffffff0c')}
       const e=g.createLinearGradient(0,y,0,y+34);e.addColorStop(0,'#000b');e.addColorStop(1,'#0000');R(g,x,y,w,34,e)};
     const frame=(x,y,w,h,door)=>{R(m,x,y,w,h,door?'#80f':'#00f');R(g,x,y,w,h,'#f4f4f2');R(g,x,y,w,3,'#999');R(g,x,y,4,h,'#c4c4c2');R(g,x+w-4,y,4,h,'#aaa')};
     const lintel=(x,y,w)=>{for(let i=x-14;i<x+w+14;i+=17){const v=205+rnd()*45|0;R(g,i,y-66,14.5,62,`rgb(${v},${v},${v})`);R(g,i+14.5,y-66,2.5,62,'#8a8a8a')}};
@@ -93,11 +94,15 @@ function buildWorld(W,A,scene,renderer){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();
     const m=patch(new THREE.MeshLambertMaterial({map:groundTex}),s=>{rep(s,'#include <map_fragment>',`
       vec3 or=texture2D(map,vMapUv).rgb,lo=texture2D(map,vMapUv,3.6).rgb;{float lm=max(lo.r,max(lo.g,lo.b));lo*=min(1.,.30/lm);float om=max(or.r,max(or.g,or.b));or*=min(1.,.40/om);}float ds=distance(cameraPosition,vWp);
-      float gr=smoothstep(-.012,.03,lo.g-lo.r*.55-lo.b*.55),k=smoothstep(75.,14.,ds);
+      float gr=smoothstep(-.012,.018,lo.g-lo.r*.55-lo.b*.55),k=smoothstep(75.,14.,ds);
       vec2 w=vWp.xz;vec2 gx=dFdx(w),gy=dFdy(w);diffuseColor.rgb=or;if(k>0.){float n1=texture2D(ns,w*.021).r;
-      vec3 tg=textureGrad(dA,vec3(w/2.,14.),gx/2.,gy/2.).rgb*.6+textureGrad(dA,vec3(w.yx/3.3+.37,14.),gx.yx/3.3,gy.yx/3.3).rgb*.4,ts=textureGrad(dA,vec3(w/2.2,15.),gx/2.2,gy/2.2).rgb;
+      vec3 tg=textureGrad(dA,vec3(w/2.,14.),gx/2.,gy/2.).rgb*.6+textureGrad(dA,vec3(w.yx/3.3+.37,14.),gx.yx/3.3,gy.yx/3.3).rgb*.4,ts=textureGrad(dA,vec3(w/2.2,15.),gx/2.2,gy/2.2).rgb/mmn[15];
+      // grijs op de luchtfoto is verharding: klinkers, tegels of asfalt, per perceel verschillend; bruin blijft grind en aarde
+      float mx=max(lo.r,max(lo.g,lo.b)),gs=smoothstep(.34,.2,(mx-min(lo.r,min(lo.g,lo.b)))/max(mx,.02));
+      if(gs>0.&&gr<1.){float kz=texture2D(ns,w*.0061+.31).r;vec2 v=mat2(.829,.559,-.559,.829)*w,vx=mat2(.829,.559,-.559,.829)*gx,vy=mat2(.829,.559,-.559,.829)*gy;
+        vec3 tp=kz<.46?textureGrad(dA,vec3(v/1.6,13.),vx/1.6,vy/1.6).rgb/mmn[13]:kz<.58?textureGrad(dA,vec3(v/1.8,12.),vx/1.8,vy/1.8).rgb/mmn[12]:textureGrad(dA,vec3(v/4.,11.),vx/4.,vy/4.).rgb/mmn[11];ts=mix(ts,mix(vec3(1.),tp,.9),gs);}
       vec3 gc=mix(lo,vec3(.105,.135,.045)*(.55+n1),.55);
-      vec3 near=mix(lo*pow(ts/mmn[15],vec3(1.4)),gc*pow(tg/mmn[14],vec3(1.9)),gr);
+      vec3 near=mix(mix(lo,vec3(dot(lo,vec3(.3,.6,.1)))*vec3(1.05,1.,.93),step(gr,.999)*smoothstep(.34,.2,(max(lo.r,max(lo.g,lo.b))-min(lo.r,min(lo.g,lo.b)))/max(max(lo.r,max(lo.g,lo.b)),.02))*.7)*pow(ts,vec3(1.3)),gc*pow(tg/mmn[14],vec3(1.9)),gr);
       diffuseColor.rgb=mix(or,near,k*.92)*mix(1.,ao(),.8);}`);},false);
     // in vakken die elk hun eigen stuk van dezelfde punten tekenen: wat niet in beeld is, kost dan niets
     const vk=26,ga=g.attributes.position;for(let J=0;J<nz-1;J+=vk)for(let I=0;I<nx-1;I+=vk){const q=[];let lo=1e9,hi=-1e9;const i1=Math.min(nx-1,I+vk),j1=Math.min(nz-1,J+vk);for(let j=J;j<j1;j++)for(let i=I;i<i1;i++){const k=j*nx+i;q.push(k,k+nx,k+1,k+1,k+nx,k+nx+1)}for(let j=J;j<=j1;j++)for(let i=I;i<=i1;i++){const y=ga.getY(j*nx+i);lo=Math.min(lo,y);hi=Math.max(hi,y)}
@@ -124,7 +129,7 @@ function buildWorld(W,A,scene,renderer){
     for(const[a,b,c,d,y]of resten)pSeg.push(seg(a,b,c,d,o.b.g-3,y,1))};
   const puinWeg=()=>{if(!blok0)return;block.set(blok0);blok0=null;pv.fill(0);pAan=false;for(const s of pUit)s.off=false;pUit.length=0;const w=new Set(pSeg);if(w.size){for(const c of cells)if(c.some(s=>w.has(s))){const h=c.filter(s=>!w.has(s));c.length=0;c.push(...h)}const h=segs.filter(s=>!w.has(s));segs.length=0;for(const s of h)segs.push(s)}pSeg.length=0};
   // ---- gebouwen: één materiaal voor muur, raam, deur, dakpan en schouw
-  const [atlas,mask]=facadeAtlas();
+  const [atlas,mask]=facadeAtlas([A.gevels,A.gevels2]);
   const fm=patch(new THREE.MeshLambertMaterial({map:atlas,vertexColors:true}),s=>{Object.assign(s.uniforms,{mk:{value:mask}});s.fragmentShader='uniform sampler2D mk;\n'+s.fragmentShader;
     rep(s,'#include <map_fragment>','');
     rep(s,'#include <color_fragment>',`
