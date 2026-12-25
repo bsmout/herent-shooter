@@ -43,6 +43,6 @@ function initWeer(E){
     if(r>.2)for(let i=0;i<3;i++)if(R()<r*.8){const a=R()*6.28,q=2+R()*11,x=P.x+Math.cos(a)*q,z=P.z+Math.sin(a)*q;fx.puff(x,H(x,z)+.06,z,{vy:.5,s:.05,e:.22,a:.4,r:.75,G:.8,b:.85,l:.16})}
     if((lt-=dt)<0){lt=.4;if(lpt.visible)lampen();ruis(r*.055)}beeld()}
   return{bewerk,get storm(){return storm},beeld,zet(k){if(keuze==='wissel'){nu=k}},update,bliksem,feest,pijl,stil:()=>ruis(0),get nu(){return nu},stand:()=>({r,s,laag,nat}),
-    kies(k){keuze=k;nu=doelWeer(E.golf)},golf(w){nu=doelWeer(w);wacht=8;if(w>1)feest()},
+    kies(k){keuze=k;nu=doelWeer(E.golf)},golf(w,stil){nu=doelWeer(w);wacht=8;if(w>1&&!stil)feest()},
     meteen(){r=nu==='onweer'?1:0;s=nu==='sneeuw'?1:0;laag=s;nat=r;beeld()},
     reset(){later.length=0;licht=0;bol.visible=false;nu=doelWeer(1);r=s=laag=nat=0;if(keuze!=='wissel')this.meteen();beeld()}}}
