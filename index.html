@@ -79,7 +79,7 @@ small{font-size:13px;line-height:1.35;display:block}small a{color:var(--blue)}
 <script>
 // Na een update haalt de browser alle bestanden opnieuw op. Anders mengt hij oude, bewaarde bestanden met nieuwe en crasht het laden.
 // Verhoog VERSIE bij elke update.
-(()=>{const VERSIE='2026-12-25-8',K='herent-versie';let oud=null;try{oud=localStorage.getItem(K)}catch(e){}
+(()=>{const VERSIE='2026-12-25-10',K='herent-versie';let oud=null;try{oud=localStorage.getItem(K)}catch(e){}
   const eigen=window.fetch.bind(window),lokaal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),mode=oud!==VERSIE?'reload':lokaal?'no-cache':'default'; // op localhost altijd nakijken of een bestand veranderd is
   window.fetch=(u,o)=>typeof u==='string'&&!/^[a-z]+:|^\/\//i.test(u)?eigen(u,{...o,cache:mode}):eigen(u,o);
   window.herentGeladen=()=>{try{localStorage.setItem(K,VERSIE)}catch(e){}};

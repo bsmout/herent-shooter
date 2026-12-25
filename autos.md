@@ -14,3 +14,8 @@ Van Sketchfab, via de dataset Objaverse. Vereenvoudigd, herspoten en van Belgisc
 - 2014 Fiat Ducato, razor24, CC BY 4.0, https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01
 - Ambulance, RCC Design, CC BY 4.0, https://sketchfab.com/3d-models/1061168f9ec345db81cffb81c17f3649
 - [XYZ] KR Scania R_Draft, radzig541, CC BY 4.0, https://sketchfab.com/3d-models/c46e8ee246aa4863a2cf602cddf1bfeb
+
+Zelf gemaakt met `tools/auto_eigen.*`, op de fabrieksmaten en met foto's als voorbeeld; alleen de velgen komen rechtstreeks uit een foto:
+
+- Kia EV6, naar foto's van Alexander Migl, CC BY-SA 4.0 (velg: https://commons.wikimedia.org/wiki/File:Kia_EV6_Auto_Zuerich_2021_IMG_0435.jpg, rechtgetrokken en bijgesneden; `auto_ev6.webp` valt onder dezelfde licentie)
+- Leapmotor B03X (in China A10), naar foto's van JustAnotherCarDesign, CC0 (velg: https://commons.wikimedia.org/wiki/File:Leapmotor_A10_004.jpg)

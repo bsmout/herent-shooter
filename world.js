@@ -265,7 +265,12 @@ function buildWorld(W,A,scene,renderer){
   for(const r of W.roads){const c=car.has(r.t);laag=r.br||r.n==='Rijweg'?undefined:-99;if(c){ribbon(walk,r.p,r.w+3.2,.05,0,[1,1,1],0,r.t==='living_street'?13:12);ribbon(kerb,r.p,r.w+.34,.085,0,[1.35,1.33,1.28],0,12)}
     const ly={living_street:13,footway:12,path:15,track:15,service:rnd()<.45?13:11}[r.t]??11,cl=r.t==='cycleway'?[.95,.5,.42]:[.62,.62,.64];ribbon(road,r.p,r.w,c?.12:.08,0,ly===11?cl:ly===13?[1.5,1.4,1.32]:[.9,.9,.9],0,ly);
     if(/primary|secondary|tertiary/.test(r.t)){ribbon(mark,r.p,.15,.14,0,[.75,.75,.73],6);if(r.t!=='tertiary')for(const s of[-1,1])ribbon(mark,r.p,.14,.14,s*(r.w/2-.5),[.75,.75,.73],1e6)}}
-  laag=-99;for(const p of W.rail)ribbon(rail,p,3.4,.12,0,[1,1,1],1.3);
+  laag=-99;
+  // parking naast Mechelsesteenweg 457: twee vakken, dwars op de straat (u = langs de straat, v = naar de straat)
+  const PK={x:-101.75,z:153.6,u:[.988,-.152],v:[.152,.988]},pk=(a,b)=>[PK.x+PK.u[0]*a+PK.v[0]*b,PK.z+PK.u[1]*a+PK.v[1]*b],inPK=(x,z)=>{x-=PK.x;z-=PK.z;return Math.abs(x*PK.u[0]+z*PK.u[1])<4&&Math.abs(x*PK.v[0]+z*PK.v[1]-3)<7.5};
+  ribbon(road,[...pk(0,-3.1),...pk(0,0),...pk(0,3),...pk(0,8.2)],6.2,.115,0,[.55,.55,.57],0,11);
+  for(const a of[-2.75,0,2.75])ribbon(mark,[...pk(a,-2.7),...pk(a,0),...pk(a,2.6)],.1,a?.14:.23,0,[.85,.85,.83],1e6);ribbon(mark,[...pk(-2.8,-2.7),...pk(0,-2.7),...pk(2.8,-2.7)],.1,.14,0,[.85,.85,.83],1e6);
+  for(const p of W.rail)ribbon(rail,p,3.4,.12,0,[1,1,1],1.3);
   if(brug){// betonnen dek op stalen liggers, pijlers naast de sporen en een leuning
     const G=new Geo,{x,z,ux,uz,L,B}=brug,a=Math.atan2(uz,ux),D=l=>brug.a+(brug.b-brug.a)*l/L,b=(l,d,y,w,h,q,c)=>G.box(x+ux*l+uz*d,y,z+uz*l-ux*d,w,h,q,a,c),BT=[.47,.46,.43],ST=[.10,.17,.15],LE=[.42,.45,.46],n=Math.round(L/3),s=L/n;
     for(let i=0;i<n;i++){const l=(i+.5)*s,y=D(l);b(l,0,y-.42,s+.02,.4,B*2,BT);for(const d of[-B+.7,-1.6,1.6,B-.7]){b(l,d,y-1.35,s+.02,.95,.16,ST);b(l,d,y-1.42,s+.02,.09,.5,ST)}
@@ -286,7 +291,7 @@ function buildWorld(W,A,scene,renderer){
   // bomen: echte bladeren op kaartjes, of kale wintertakken
   const groen=initGroen({scene,atlas:A.groen,schors:A.schors,H});for(let i=0;i<526;i++)rnd(); // zelfde toevalsreeks als vroeger, zodat straatmeubels op hun plaats blijven
   const trees=[];
-  for(let i=0;i<W.trees.length;i+=3){const[x,z,h]=W.trees.slice(i,i+3);if(A.gevelData.k&&[[125.7,468.7,182.1,461.7,5.5],[155.3,502.4,220.8,494,5.5],[160,91,202,94.5,9]].some(([a,b,c,d,r])=>{const q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(x-a-(c-a)*q,z-b-(d-b)*q)<r}))continue;const y=H(x,z),r=rnd(),w=Math.min(h*.34,4.4)*(.85+rnd()*.3),t=.8+rnd()*.4,own={x,y,z,h,w:Math.max(1.2,w),blad:r>=.42,parts:[]};trees.push(own);pole(x,z,.3);
+  for(let i=0;i<W.trees.length;i+=3){const[x,z,h]=W.trees.slice(i,i+3);if(A.gevelData.k&&[[125.7,468.7,182.1,461.7,5.5],[155.3,502.4,220.8,494,5.5],[160,91,202,94.5,9],[-102.3,150,-100.7,161,4.5]].some(([a,b,c,d,r])=>{const q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(x-a-(c-a)*q,z-b-(d-b)*q)<r}))continue;const y=H(x,z),r=rnd(),w=Math.min(h*.34,4.4)*(.85+rnd()*.3),t=.8+rnd()*.4,own={x,y,z,h,w:Math.max(1.2,w),blad:r>=.42,parts:[]};trees.push(own);pole(x,z,.3);
     const q=rnd()*6;let c=1;if(r>=.42&&r<.72)c=.85+rnd()*.35;
     // kale bomen, herfstkleuren, nog groene bomen en enkele sparren
     groen.boom(own,r<.3?5:r<.42?6:r<.52?2:r<.62?3:r<.72?4:h>5&&r>.93?7:r<.86?0:1,t*c,q)}
@@ -295,10 +300,12 @@ function buildWorld(W,A,scene,renderer){
   for(const r of W.roads){if(!car.has(r.t))continue;let d=9,side=1;for(let i=0;i+3<r.p.length;i+=2){const[x,z,X,Z]=r.p.slice(i,i+4),L=Math.hypot(X-x,Z-z),ux=(X-x)/L,uz=(Z-z)/L;
     // voortuinhagen, met openingen ertussen
     if(/residential|tertiary|unclassified/.test(r.t))for(const s of[-1,1])for(let e=6;e<L-6;e+=9){if(rnd()<.45)continue;const o=(r.w/2+2.05)*s,at=(a,b)=>[x+ux*(e+a)-uz*(o+b*s),z+uz*(e+a)+ux*(o+b*s)];if([[-3,0],[0,0],[3,0],[-3,1.6],[0,1.6],[3,1.6],[0,3]].some(q=>blocked(...at(...q)))||W.roads.some(R=>R!==r&&car.has(R.t)&&R.p.some((v,j)=>j%2===0&&Math.hypot(v-at(0,0)[0],R.p[j+1]-at(0,0)[1])<9)))continue;
-      const[px,pz]=at(0,0),h=.85+rnd()*.75,a=Math.atan2(-uz,ux);hedges.push({p:V(px,H(px,pz)-.12,pz),r:a,s:V(1,h,1),c:new THREE.Color(.75+rnd()*.4,.8+rnd()*.35,.7+rnd()*.3)});const k=(i,j)=>[px+ux*i*3-uz*j*.36,pz+uz*i*3+ux*j*.36],q=[k(-1,-1),k(1,-1),k(1,1),k(-1,1)],y=H(px,pz);q.forEach((p,n)=>seg(...p,...q[(n+1)%4],y-1,y+h,0));hedges.at(-1).q=q}
+      const[px,pz]=at(0,0),h=.85+rnd()*.75,a=Math.atan2(-uz,ux),hk=new THREE.Color(.75+rnd()*.4,.8+rnd()*.35,.7+rnd()*.3);if([-3,0,3].some(q=>inPK(px+ux*q,pz+uz*q)))continue;hedges.push({p:V(px,H(px,pz)-.12,pz),r:a,s:V(1,h,1),c:hk});const k=(i,j)=>[px+ux*i*3-uz*j*.36,pz+uz*i*3+ux*j*.36],q=[k(-1,-1),k(1,-1),k(1,1),k(-1,1)],y=H(px,pz);q.forEach((p,n)=>seg(...p,...q[(n+1)%4],y-1,y+h,0));hedges.at(-1).q=q}
     for(;d<L;d+=7.5){side=rnd()<.5?1:-1;const lampSpot=rnd()<.22,o=(lampSpot?r.w/2+1.1:r.w/2+.2)*side,px=x+ux*d-uz*o,pz=z+uz*d+ux*o;if(blocked(px,pz))continue;
       if(lampSpot){lamps.push({p:V(px,H(px,pz),pz),r:Math.atan2(uz*side,-ux*side)+Math.PI,parts:[],paal:pole(px,pz,.12)})}
       else if(rnd()<.42&&!/primary|secondary/.test(r.t)&&d>7&&L-d>7){const a=Math.atan2(-uz,ux)+(rnd()<.5?Math.PI:0);const own={p:V(px,H(px,pz)+.1,pz),r:a,c:CC[rnd()*CC.length|0],parts:[],soort:SRT[cars.length*7%16]};own.L=AU.types[own.soort].L;if(own.soort==='ducato'&&cars.length%3)own.c=new THREE.Color('#e4e5e3');cars.push(own);const K=(i,j)=>[px+ux*i*own.L-uz*j*.88,pz+uz*i*own.L+ux*j*.88],q=[K(-1,-1),K(1,-1),K(1,1),K(-1,1)],y=H(px,pz);q.forEach((p,n)=>seg(...p,...q[(n+1)%4],y-1,y+(own.L>2.6?2.1:1.35),0,{car:own}));fill(q,.2)}}d-=L}}
+  for(const[a,soort,kl]of[[-1.375,'ev6','#7d848b'],[1.375,'b03x','#1f3d2e']]){const[px,pz]=pk(a,0),L=AU.types[soort].L,own={p:V(px,H(px,pz)+.12,pz),r:Math.atan2(-PK.v[1],PK.v[0]),c:new THREE.Color(kl),parts:[],soort,L};cars.push(own);const y=H(px,pz),K=(i,j)=>{const[x,z]=pk(a+j*.92,i*L);return[x,z]},q=[K(-1,-1),K(1,-1),K(1,1),K(-1,1)];q.forEach((p,n)=>seg(...p,...q[(n+1)%4],y-1,y+1.35,0,{car:own}));fill(q,.2)}
+  {const[px,pz]=pk(3.3,-2.6),g=document.createElement('canvas');g.width=g.height=128;const c=g.getContext('2d');c.fillStyle='#f4f4f2';c.fillRect(0,0,128,128);c.fillStyle='#0b4ea2';c.fillRect(5,5,118,118);c.fillStyle='#fff';c.font='800 104px Overpass,Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('P',64,70);const t=new THREE.CanvasTexture(g);t.colorSpace=THREE.SRGBColorSpace;const y=H(px,pz),b=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.03),[0,1,2,3,4,5].map(i=>new THREE.MeshLambertMaterial(i===4?{map:t}:{color:0x8d9296}))),m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,8),new THREE.MeshLambertMaterial({color:0x8d9296}));b.position.set(px,y+2.35,pz);b.rotation.y=Math.atan2(PK.v[0],PK.v[1]);m.position.set(px-PK.v[0]*.04,y+1.3,pz-PK.v[1]*.04);scene.add(b,m);pole(px,pz,.06)}
   for(const h of hedges)fill(h.q,.1);
   { // haag: donkere kern met bladkaartjes
     for(let i=0;i<202;i++)rnd();groen.hagen(hedges,instC)}
