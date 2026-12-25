@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Slag om Herent</title>
+<meta name="claude:search" content="Een first-person shooter in de browser, in de echte straten van Herent (3020). Je loopt door een 3D-dorp gebouwd uit kaartdata, luchtfoto's en hoogtemetingen en schiet golven robots neer. Late namiddagzon, minikaart, drie wapens, frituren als levenspunten. FPS game, wave shooter, robot invasion.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--blue:#0a4a9e;--ink:#111;--red:#d3172b;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#e9b98a;color:var(--ink);font:500 17px/1.45 Overpass,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:700 17px/1.2 Overpass,"Segoe UI",sans-serif;min-height:44px;cursor:pointer;border-radius:7px;border:2px solid var(--blue);background:#fff;color:var(--blue);padding:10px 16px}
+button:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+button.go,button[aria-pressed=true]{background:var(--blue);color:#fff}
+#menu{position:fixed;inset:0;display:grid;place-items:center start;padding:16px max(16px,5vw);overflow:auto;touch-action:auto}
+.sign{background:var(--paper);border-radius:16px;padding:7px;width:min(430px,100%);box-shadow:0 18px 50px #3a1a0877}
+.sign>div{border:4px solid var(--ink);border-radius:11px;padding:20px 20px 16px}
+h1{font-weight:900;font-size:clamp(36px,8vw,50px);line-height:1.02;margin:0 0 8px}
+p{margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.row button{flex:1 1 auto;font-size:15px;padding:8px 10px}
+.row[hidden]{display:none}#taken{gap:5px}#taken button{flex:1 1 100%;text-align:left;min-height:38px;padding:5px 10px}
+.go{position:sticky;bottom:0;z-index:1;box-shadow:0 -6px 0 6px #fff;width:100%;font-size:21px;min-height:56px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px;margin:14px 0}dt{font-weight:700}dd{margin:0}
+small{font-size:13px;line-height:1.35;display:block}small a{color:var(--blue)}
+#bar{height:10px;border:2px solid var(--ink);border-radius:6px;margin:0 0 10px}#bar i{display:block;height:100%;width:0;background:var(--red)}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000a;font-weight:700;display:none}
+.play #hud{display:block}.play #menu{display:none}
+#street{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--blue);border:2px solid #fff;border-radius:6px;padding:7px 16px 4px;text-shadow:none;white-space:nowrap;box-shadow:0 2px 8px #0005}
+#wave{position:absolute;top:14px;left:16px;font-size:16px;line-height:1.35}#wave b{font-size:26px;display:block;font-weight:900}
+#mm{position:absolute;top:14px;right:14px;width:clamp(110px,18vw,170px);aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0006}
+#life{position:absolute;left:16px;bottom:16px;width:min(230px,38vw)}#life b,#ammo b{font-size:38px;font-weight:900;line-height:1}
+#life div{height:10px;background:#0007;border-radius:5px;overflow:hidden}#life i{display:block;height:100%;background:#fff}
+#life.low i{background:#ff3b3b}
+#ammo{position:absolute;right:16px;bottom:16px;text-align:right}
+#x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;background:linear-gradient(#fff,#fff) 50% 0/2px 8px,linear-gradient(#fff,#fff) 50% 100%/2px 8px,linear-gradient(#fff,#fff) 0 50%/8px 2px,linear-gradient(#fff,#fff) 100% 50%/8px 2px;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000)}
+#hit{--h:#fff;position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;transform:rotate(45deg);background:linear-gradient(var(--h),var(--h)) 50%/3px 100% no-repeat,linear-gradient(var(--h),var(--h)) 50%/100% 3px no-repeat;-webkit-mask:radial-gradient(circle,#0000 7px,#000 8px);mask:radial-gradient(circle,#0000 7px,#000 8px)}
+#hit.head{--h:#ffc928}#hit.kill{--h:#ff3b3b;width:42px;height:42px;margin:-21px}
+#pts{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font-weight:800;font-size:18px;opacity:0;animation:pts 1s ease-out;white-space:nowrap}#pts.head{color:#ffc928}@keyframes pts{0%{opacity:1;margin-top:8px}60%{opacity:1}100%{opacity:0;margin-top:-6px}}
+#dienst{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#003b8ecc;border-radius:8px;padding:8px 16px;font-size:19px;font-weight:700;white-space:nowrap}#dienst[hidden]{display:none}@media(max-width:600px){#dienst{bottom:282px;font-size:16px;white-space:normal;width:80vw;text-align:center}}
+#tip{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);background:#0009;border-radius:8px;padding:8px 14px;white-space:nowrap}#tip[hidden]{display:none}#tip b{background:#ffc928;color:#222;border-radius:4px;padding:1px 7px;margin-right:4px}
+#ammo b.r{font:inherit}#waas,#flits{position:absolute;inset:0;opacity:0}#waas{background:radial-gradient(ellipse at 50% 60%,#ff7a1e14 30%,#c2410c5c 100%)}#flits{background:#fff1d6}#gr{display:block;font-size:15px;margin-top:2px}#boss{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(420px,60vw);text-align:center;font-weight:800;font-size:15px}#boss[hidden],#doel[hidden],#doel div[hidden]{display:none}#doel{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(440px,56vw);text-align:center;background:#0008;border-radius:9px;padding:8px 14px 9px;font-size:15px;line-height:1.3}#doel b{display:block;font-size:17px;font-weight:900}#doel span{font-variant-numeric:tabular-nums}#doel div{height:8px;background:#0008;border-radius:5px;overflow:hidden;margin-top:6px}#doel i{display:block;height:100%;background:#ffb300}#doel:not([hidden])~#boss{top:158px}#boss div{height:9px;background:#0008;border-radius:5px;overflow:hidden;margin-top:3px}#boss i{display:block;height:100%;background:#e0402a}
+#dir{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;opacity:0;background:conic-gradient(from -26deg,#0000,#ff3b3b 26deg,#0000 52deg);-webkit-mask:radial-gradient(circle,#0000 112px,#000 113px,#000 122px,#0000 124px);mask:radial-gradient(circle,#0000 112px,#000 113px,#000 122px,#0000 124px)}
+#msg{position:absolute;top:26%;left:0;right:0;text-align:center;font-size:clamp(24px,5vw,42px);font-weight:900;opacity:0;transition:opacity .35s;padding:0 16px}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse,#0000 45%,#d3172bcc)}
+#touch{display:none}.touch.play #touch{display:block}
+#touch button{position:fixed;width:64px;height:64px;border-radius:50%;padding:0;font-size:13px;background:#0a4a9ecc;color:#fff;border-color:#fff;touch-action:none}
+#stick{position:fixed;left:24px;bottom:96px;width:120px;height:120px;border-radius:50%;border:2px solid #fff9;background:#0003}#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffb}
+.touch dl{display:none}.touch .go{margin-bottom:14px}
+@media(max-width:600px){#doel{top:248px;width:92vw}#doel:not([hidden])~#boss{top:338px;width:80vw}#doel:not([hidden])~#msg{top:52%;font-size:22px}#street{top:auto;bottom:74px;display:none}#ammo{bottom:auto;top:150px}}
+@media(max-height:560px){#menu{place-items:start}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="waas"></div><div id="flits"></div><div id="hurt"></div><div id="wave"></div><div id="street"></div><canvas id="mm" width="340" height="340"></canvas>
+<div id="x"></div><div id="hit"></div><div id="dir"></div><div id="tip" hidden></div><div id="dienst" hidden></div><div id="doel" hidden><b></b><span></span><div><i></i></div></div><div id="boss" hidden>Kolos<div><i></i></div></div><div id="pts"></div><div id="msg" role="status"></div>
+<div id="life"><b></b><div><i></i></div></div><div id="ammo"></div></div>
+<div id="touch"><div id="stick"><i></i></div>
+<button id="tf" style="right:24px;bottom:110px;width:84px;height:84px;background:#d3172bcc">Vuur</button><button id="tj" style="right:122px;bottom:90px">Spring</button><button id="tw" style="right:116px;bottom:168px">Wapen</button><button id="tr" style="right:34px;bottom:208px">Herlaad</button><button id="tv" hidden style="right:200px;bottom:24px">Auto</button><button id="tg" style="right:200px;bottom:102px">Granaat</button><button id="tp" style="left:16px;top:96px;width:52px;height:52px">Pauze</button></div>
+<div id="menu"><div class="sign"><div>
+<h1 id="ttl">Slag om Herent</h1>
+<p id="sub">Robots hebben 3020 ingenomen. Verdedig het dorp, straat per straat. Honger of gewond? De frituur is open.</p>
+<div id="load"><div id="bar"><i></i></div><p id="lt">Herent wordt geladen…</p></div>
+<div id="ready" hidden>
+<div class="row"><button id="m-golf">Golven</button><button id="m-opdr">Opdrachten</button></div>
+<p style="margin-bottom:6px"><b id="waar">Waar begin je?</b></p>
+<div class="row" id="starts"></div>
+<div class="row" id="taken" hidden></div>
+<div class="row"><button id="graad" title="Rustig: minder en zwakkere robots, en je verdraagt veel meer">Moeilijkheid: normaal</button><button id="god" title="Je kan niet doodgaan en je munitie raakt niet op. Telt niet voor het record.">Onsterfelijk: uit</button><button id="weer" title="Wisselend: elke golf ander weer">Weer: wisselend</button><button id="tijd" title="Wisselend: na enkele golven valt de nacht">Tijd: wisselend</button></div>
+<button class="go" id="go">Start</button>
+<dl><dt>ZQSD / WASD</dt><dd>lopen</dd><dt>Pijltjes</dt><dd>draaien, vooruit, achteruit</dd><dt>Spatie of muis links</dt><dd>schieten</dd><dt>Muis rechts</dt><dd>richten</dd><dt>Shift, E</dt><dd>sprinten, springen</dd><dt>1 2 3 of wiel, R</dt><dd>wapen, herladen</dd><dt>G</dt><dd>granaat gooien</dd><dt>F</dt><dd>fiets, auto of hulpdienst nemen</dd><dt>H</dt><dd>sirene aan of uit</dd><dt>L</dt><dd>zaklamp</dd><dt>Esc</dt><dd>pauze</dd></dl>
+<div class="row"><button id="qual">Beeld: mooi</button><button id="snd">Geluid: aan</button><button id="bloed">Bloed: aan</button></div></div>
+<small>Kaart © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers (ODbL). Luchtfoto en hoogtemodel: Digitaal Vlaanderen. Materialen en lucht: Poly Haven en ambientCG (CC0). Echte gevels in de Gebroeders Massantstraat, Winkselsesteenweg, Wilselsesteenweg, Wijgmaalsesteenweg, Mechelsesteenweg, aan de ringweg en van het clubhuis van KFC Herent: bewerkte (deels bijgemaakte) foto's van Mizuna en konink360 (motocultrice) via <a href="https://panoramax.xyz">Panoramax</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a> (ook de bewerkte versies). Auto's (aangepast): <a href="https://sketchfab.com/3d-models/123c10f376ec4f18b93c73afc382808b">David_Holiday</a>, <a href="https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589">razor24</a>, <a href="https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476">razor24</a>, <a href="https://sketchfab.com/3d-models/3e5e14fdb1f94f25a5b572caf518f55d">David_Holiday</a>, <a href="https://sketchfab.com/3d-models/1d14eaf9cfcb4bed8fcb3b3ce32f9091">ziedarchi</a>, <a href="https://sketchfab.com/3d-models/2f6aea1435bd4ad093146c019c8e0fb6">Tomaso</a>, <a href="https://sketchfab.com/3d-models/e4f9463f6e004b90bb977d12f6375b9c">Denis Petrushin</a>, <a href="https://sketchfab.com/3d-models/48db6facb4b64e99b60f36b8c01185e1">Karol Miklas</a>, <a href="https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73">Max</a>, <a href="https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01">razor24</a>, <a href="https://sketchfab.com/3d-models/1061168f9ec345db81cffb81c17f3649">RCC Design</a>, <a href="https://sketchfab.com/3d-models/c46e8ee246aa4863a2cf602cddf1bfeb">radzig541</a> (CC BY 4.0). Mensen: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, © Microsoft, MIT-licentie. Kerk, station, De Wildeman, Den Travoo, Huize Meulemans en enkele huizen: naar foto's van Shari Hermans, Likke-D en Japplemedia via <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, bewerkt, CC BY-SA 4.0. Huizen rond de kerk, kerkportaal, oorlogsmonument en vlag: naar foto's van Kris Vandevorst, Joeri Mertens, Marcel Celis en de Vlaamse Gemeenschap, <a href="https://beeldbank.onroerenderfgoed.be">Agentschap Onroerend Erfgoed</a>, bewerkt, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>. Rijhuizen verspreid over de kaart: vier gevels van de Mechelsesteenweg 166-178, naar foto's van Ymblanter via Wikimedia Commons, bewerkt, CC BY-SA 4.0. De andere gevels zijn nagebootst.</small>
+</div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+// Na een update haalt de browser alle bestanden opnieuw op. Anders mengt hij oude, bewaarde bestanden met nieuwe en crasht het laden.
+// Verhoog VERSIE bij elke update.
+(()=>{const VERSIE='2026-12-25-5',K='herent-versie';let oud=null;try{oud=localStorage.getItem(K)}catch(e){}
+  const eigen=window.fetch.bind(window),mode=oud===VERSIE?'default':'reload';
+  window.fetch=(u,o)=>typeof u==='string'&&!/^[a-z]+:|^\/\//i.test(u)?eigen(u,{...o,cache:mode}):eigen(u,o);
+  window.herentGeladen=()=>{try{localStorage.setItem(K,VERSIE)}catch(e){}};
+  const S=['street.js', 'groen.js', 'bakens.js', 'plekken.js', 'world.js', 'fx.js', 'knal.js', 'brand.js', 'sloop.js', 'extra.js', 'autos.js', 'mensen.js', 'bloed.js', 'verkeer.js', 'nacht.js', 'weer.js', 'opdracht.js', 'robots.js', 'rijden.js', 'wapens.js', 'game.js'];
+  const start=()=>{for(const n of S){const e=document.createElement('script');e.src=n;e.async=false;document.body.appendChild(e)}};
+  if(mode==='default')start();else Promise.all(S.map(n=>fetch(n).then(r=>r.arrayBuffer()).catch(()=>0))).then(start)})();
+</script>
+</body></html>

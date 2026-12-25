@@ -1,0 +1,31 @@
+// zet Rocketbox-modellen om: geometrie + botmatrices per beeld (loop, ren, sta, mik, lig)
+const pp=require('/home/smout/genesys-wallboard/wallboard/tests/node_modules/puppeteer-core'),fs=require('fs');
+const N='Female_Adult_01 Female_Adult_05 Female_Adult_08 Female_Adult_09 Male_Adult_03 Male_Adult_04 Male_Adult_08 Male_Adult_10 Male_Adult_12 Police_Male_03 Police_Female_01 Fire_Male_05 Medical_Male_02'.split(' ');
+(async()=>{fs.mkdirSync('mens/uit',{recursive:true});const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new'});const p=await b.newPage();p.on('pageerror',e=>console.log('FOUT',(''+e.stack).slice(0,400)));await p.goto('http://127.0.0.1:8766/t.html');await p.waitForFunction('window.klaar',{timeout:15000});
+const meta={};for(const n of N){const r=await p.evaluate(async n=>{const T=THREE,V=T.Vector3,Q=T.Quaternion,M4=T.Matrix4;const g=await laad(`ruw/${n}__${n}.fbx`);g.updateMatrixWorld(true);let mesh;g.traverse(o=>{if(o.isSkinnedMesh)mesh=o});const B=mesh.skeleton.bones,inv=mesh.skeleton.boneInverses,bot=k=>B.find(b=>b.name===k);
+ const geo=mesh.geometry,mats=[].concat(mesh.material).map(m=>m.name);const A=geo.attributes,weg=/shotgun|machinegun/;
+ // welk botje gebruikt wordt
+ const vert=new Map,out=[],idx=[],grp=[];const groups=geo.groups.length?geo.groups:[{start:0,count:A.position.count,materialIndex:0}];const used=new Set;
+ for(const G of groups){const mn=mats[G.materialIndex];if(weg.test(mn))continue;for(let i=G.start;i<G.start+G.count;i++){const f=(a,k)=>a.array[i*a.itemSize+k];const P=[0,1,2].map(k=>f(A.position,k)),No=[0,1,2].map(k=>f(A.normal,k)),U=[f(A.uv,0),f(A.uv,1)];let si=[0,1,2,3].map(k=>f(A.skinIndex,k)),sw=[0,1,2,3].map(k=>f(A.skinWeight,k));const s=sw.reduce((a,b)=>a+b,0)||1;sw=sw.map(w=>w/s);const key=G.materialIndex+'|'+P.map(v=>v.toFixed(2))+'|'+No.map(v=>v.toFixed(1))+'|'+U.map(v=>v.toFixed(4));let j=vert.get(key);if(j===undefined){j=out.length;vert.set(key,j);out.push({P,No,U,si,sw,m:G.materialIndex});si.forEach((b,k)=>{if(sw[k]>.004)used.add(b)})}idx.push(j)}}
+ const bl=[...used].sort((a,b)=>a-b),bm=new Map(bl.map((b,i)=>[b,i]));
+ // bewegingen
+ const f=n.includes('Female'),clip=async c=>(await laad(`ruw/anim__${(f?'f_':'m_')+c}.max.fbx`)).animations[0];
+ const rust=new Map(B.map(b=>[b,[b.position.clone(),b.quaternion.clone()]]));const wereld=mesh.matrixWorld.clone(),K=.01;const rijen=[],info={};
+ const root=bot('Bip01'),pel=bot('Bip01_Pelvis')||root;const H0=pel.getWorldPosition(new V).y;
+ const schrijf=(cor)=>{g.updateMatrixWorld(true);const rij=[];const C=new M4().makeScale(K,K,K).multiply(new M4().makeTranslation(-cor.x,-cor.y,-cor.z));for(const i of bl){const m=C.clone().multiply(B[i].matrixWorld).multiply(inv[i]).multiply(mesh.bindMatrix);const e=m.elements;rij.push(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}rijen.push(rij)};
+ const richt=(a,b,d)=>{g.updateMatrixWorld(true);const p0=bot(a).getWorldPosition(new V),p1=bot(b).getWorldPosition(new V),q=new Q().setFromUnitVectors(p1.sub(p0).normalize(),new V(...d).normalize()),bw=bot(a).getWorldQuaternion(new Q),pw=bot(a).parent.getWorldQuaternion(new Q);bot(a).quaternion.copy(pw.invert().multiply(q.multiply(bw)))};
+ const speel=async(naam,c,n,loop)=>{const cl=await clip(c);const it=cl.tracks.filter(t=>/quaternion$/.test(t.name)&&B.some(b=>b.name===t.name.split('.')[0])||t.name==='Bip01.position').map(t=>[t.name,t.createInterpolant()]);const zetT=t=>{for(const[k,i]of it){const v=i.evaluate(t),[bn,pr]=k.split('.');const b=bot(bn)||g.getObjectByName(bn);if(!b)continue;pr==='position'?b.position.fromArray(v):b.quaternion.fromArray(v)}g.updateMatrixWorld(true)};
+  zetT(0);const s=pel.getWorldPosition(new V);zetT(cl.duration);const e=pel.getWorldPosition(new V);const van=rijen.length;const laag=()=>{let y=1e9;for(const k of['Bip01_L_Toe0','Bip01_R_Toe0','Bip01_L_Foot','Bip01_R_Foot']){const b=bot(k);if(b)y=Math.min(y,b.getWorldPosition(new V).y)}return y};
+  let mn=1e9;const LF=[];for(let i=0;i<n;i++){zetT(cl.duration*i/n);mn=Math.min(mn,laag());LF.push(bot('Bip01_L_Foot').getWorldPosition(new V).z)}
+  for(let i=0;i<n;i++){const k=i/n;zetT(cl.duration*k);schrijf(new V(s.x+(e.x-s.x)*k,mn-tenen,s.z+(e.z-s.z)*k))}
+  info[naam]=[van,n,+cl.duration.toFixed(3),+(Math.hypot(e.x-s.x,e.z-s.z)*K).toFixed(2),+((Math.max(...LF)-Math.min(...LF))*K).toFixed(2)];return zetT};
+ let tenen=1e9;for(const k of['Bip01_L_Toe0','Bip01_R_Toe0','Bip01_L_Foot','Bip01_R_Foot']){const b=bot(k);if(b)tenen=Math.min(tenen,b.getWorldPosition(new V).y)}
+ await speel('loop','walk_neutral',24);await speel('ren','run_fast_01',16);const z=await speel('sta','idle_neutral_01',36);
+ z(0);const c0=pel.getWorldPosition(new V);const vloer=()=>{const y=Math.min(...['Bip01_L_Toe0','Bip01_R_Toe0'].map(k=>bot(k).getWorldPosition(new V).y));return new V(c0.x,y-tenen,c0.z)};const cr=vloer();
+ for(const[s,d]of[['L',[-.2,.03,1]],['R',[.2,.03,1]]]){const k=f=>'Bip01_'+s+'_'+f;const wx=bot(k('Hand')).getWorldPosition(new V).x-c0.x;const dd=[-Math.sign(wx)*.26,.02,1];richt(k('UpperArm'),k('Forearm'),dd);richt(k('Forearm'),k('Hand'),dd)}info.mik=[rijen.length,1];schrijf(cr);
+ z(0);for(const s of['L','R']){const k=f=>'Bip01_'+s+'_'+f;const wx=Math.sign(bot(k('Hand')).getWorldPosition(new V).x-c0.x);richt(k('UpperArm'),k('Forearm'),[wx*(s==='L'?1:.7),-.5,-.12]);richt(k('Forearm'),k('Hand'),[wx*.6,s==='L'?.5:-.8,0]);if(bot(k('Thigh')))richt(k('Thigh'),k('Calf'),[wx*.22,-1,s==='L'?.16:0])}info.lig=[rijen.length,1];schrijf(cr);
+ const flat=rijen.flat(),half=flat.map(T.DataUtils.toHalfFloat);
+ const uvR=mats.map((m,i)=>{const U=out.filter(o=>o.m===i).map(o=>o.U);return U.length?[m,...[0,1].flatMap(k=>[Math.min(...U.map(u=>u[k])),Math.max(...U.map(u=>u[k]))]).map(v=>+v.toFixed(2))]:null});
+ return{mats,uvR,info,nb:bl.length,rows:rijen.length,half,P:out.flatMap(o=>o.P),No:out.flatMap(o=>o.No),U:out.flatMap(o=>o.U),m:out.map(o=>o.m),si:out.flatMap(o=>o.si.map((b,k)=>o.sw[k]>.004?bm.get(b):0)),sw:out.flatMap(o=>o.sw.map(w=>Math.round(w*255))),idx}},n);
+ fs.writeFileSync(`mens/uit/${n}.json`,JSON.stringify(r));console.log(n,r.P.length/3,'punten',r.idx.length/3,'driehoeken',r.nb,'botten',r.rows,JSON.stringify(r.info),JSON.stringify(r.uvR.filter(Boolean)))}
+await b.close()})().catch(e=>{console.error(e);process.exit(1)})

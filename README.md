@@ -1,0 +1,79 @@
+# Slag om Herent
+
+First-person shooter in de echte straten van Herent (3020).
+
+Lokaal spelen: `python3 -m http.server 8765 --bind 127.0.0.1` in deze map, dan http://localhost:8765
+
+- `index.html` menu en HUD, `world.js` bouwt de 3D-wereld, `game.js` is het spel
+- `world.json`, `ground.jpg`, `outer.jpg`, `map.jpg` komen uit `tools/build_world.py`
+- `tools/fetch_data.py` haalt luchtfoto en hoogtemodel op. De GeoTIFF's zitten in een multipart-antwoord en moeten daar eerst uit. De OSM-export (`osm.json`) komt van de Overpass API.
+
+Bronnen: © OpenStreetMap-bijdragers (ODbL); luchtfoto en DHMV II van Digitaal Vlaanderen.
+
+Fotomaterialen: `tools/fetch_textures.py` haalt ze op, `tools/build_textures.py` maakt er `mat.jpg`, `nor.jpg`, `sky.jpg`, `tree.webp`, `ao.jpg`, `bark.jpg` en `mat.json` van. Bron: Poly Haven en ambientCG (CC0).
+
+Echte gevels (118 gebouwen): `gevels.jpg` (proef Gebroeders Massantstraat), `gevels2.jpg` (Winkselsesteenweg, Wilselsesteenweg, Wijgmaalsesteenweg, ringweg) en `gevels.json`. Bron: Panoramax-foto's van Mizuna (27-09-2025) en konink360/motocultrice (24-10-2024), rechtgetrokken en bijgewerkt. Licentie CC BY-SA 4.0, ook voor deze bestanden.
+
+`tools/gevels/`: `cand.py` zoekt welke foto welk huis ziet, `get2.py` haalt de foto's traag op, `level.py` zet ze recht, `sheet2.py` toont ze met raster, `pack2.py` bevat de afgelezen gevels en maakt `gevels2.jpg` en `gevels.json` (`gevels1.json` is het proefdeel). De oudere scripts (`pget`, `align`, `view`, `rect`, `pack`) horen bij de proef. Ze verwachten de werkmap met `data/` en `pano/`.
+
+Obstakels wegwerken: `tools/gevels/masks.py` zegt waar op elke gevel een auto, struik of paal staat, `alt.py` zoekt hetzelfde huis op buurfoto's, `views.py` kiest de vrije stukken, `tegels.py` legt gerichte stukken gewone muur en `fix.py` vult de rest. `fixoud.py` doet hetzelfde voor `gevels.jpg`. Wat achter een auto zat, is dus bijgemaakt. `diep.py` geeft balkons, erkers en luifels diepte.
+
+Straatleven: `street.js` met `straat.json` (OpenStreetMap: zebrapaden, haltes, banken, vuilbakken, brievenbussen, glasbollen, laadpalen, paaltjes, fietsenstallingen, op hun echte plaats). Kliko's, putdeksels, betonpalen met kabels, vogels en bladeren zijn verzonnen.
+
+Besturing: ZQSD of WASD lopen, pijltjes links en rechts draaien, pijltjes omhoog en omlaag lopen, spatie schieten, E springen. Wie met de pijltjes draait, krijgt hulp met hoog en laag mikken; zodra de muis beweegt, stopt die hulp.
+
+Herkenbare gebouwen: `bakens.js` bouwt de kerk en de twee stationshallen in 3D. `gevels3.jpg` bevat bewerkte foto's van Wikimedia Commons (Shari Hermans, Likke-D, Japplemedia; CC BY-SA 4.0, ook voor dit bestand) van de kerk, De Wildeman, Den Travoo, Huize Meulemans, O.L.V.-plein 87, O.L.V.-straat 93 en Schoolstraat 36. `tools/gevels/foto.py` zet ze recht, `foto2.py` maakt de atlas en vult `gevels.json` aan (opnieuw draaien na `pack2.py`). Niet gefotografeerde kanten zijn in dezelfde stijl bijgemaakt.
+
+Effecten: `fx.js` (ontploffende auto's, rook en vuur, wegvliegende kliko's, brekend glas, kogelgaten, schroeiplekken).
+
+Robots: `robots.js` (modellen met gewrichten, dekking zoeken, omsingelen, stamp van de reus). Elk onderdeel is één InstancedMesh voor alle robots samen. Wapens: `wapens.js` (vaste delen samengevoegd; pomp, magazijn en raket bewegen apart).
+
+Snelheid: kanten worden verzacht met FXAA in plaats van MSAA, schaduw met 5 metingen per pixel, en `tune` in `game.js` past scherpte en zichtafstand aan de snelheid aan.
+
+Rijden: `rijden.js` (26 fietsen op vaste plekken, elke geparkeerde auto is bruikbaar, toets F). Een auto die je neemt krijgt eigen onderdelen en botslijnen; `reset` zet alles terug.
+
+Knallen: `knal.js` (granaten met toets G, gasflessen met lek, kettingreactie en af en toe een vliegende fles). De gelaagde ontploffing zelf staat in `fx.js` (`knal`).
+
+Golven: om de twee golven een reus, om de drie golven een kolos (8 m, raketten uit de schouders, stampt auto's plat). Verf, naden, slijtage en vuil van de robots worden in de shader van `robots.js` berekend; `KL` bevat de kleuren per soort.
+
+Erfgoedfoto's: `tools/gevels/oe2.py` en `oe3.py` halen foto's uit de beeldbank van Onroerend Erfgoed (CC BY 4.0), `foto3.py` zet ze recht, `foto3b.py` werkt obstakels weg, `straat.py` kiest rijhuizen zonder eigen foto. `foto2.py` pakt alles in `gevels3.jpg` en `gevels.json`. De rijhuizen met `v:1` in `gevels.json` dragen een echte Herentse gevel, maar niet hun eigen.
+
+Onsterfelijk: knop in het menu (`god` in `game.js`). Geen schade, geen herladen, onbeperkt granaten; zo'n spel telt niet voor het record.
+
+Brand: `brand.js`. Een ontploffing dicht bij een muur steekt het gebouw aan; het vuur kruipt over gevel en dak, kan twee keer overslaan op een buurhuis en laat roet achter tot het volgende spel. Roet zit in de shader van elk gebouwmateriaal (`world.bmats`), via een raster van 1 m met het nummer van het brandende gebouw.
+
+Instorten en ruiten: `sloop.js`. `delen` zoekt per gebouw de driehoeken in de samengevoegde meshes; bij het instorten vallen die weg en komt er een ruïne in de plaats, `reset` zet alles terug. Ruiten: nagebouwde gevels via het masker van `facadeAtlas`, gevelfoto's via kleur (`zoek`, `zoek2`: een donkerder of blauwer vlak van raamgrootte), station via `userData.glas`. De twee stationshallen staan in `world.hallen` en doen mee als gebouw.
+
+Puin: `world.puin` legt de hoogte van het puin als raster van 1 m boven op `H`, zodat speler, robots, auto's en granaten er vanzelf over gaan; enkel muurresten boven 1,15 m houden tegen. `world.puinWeg` zet alles terug.
+
+Extra effecten: `extra.js` (brandende bomen, omvallende en kapotte lantaarns, gesprongen waterleiding, kortsluiting in wrakken, as en gloed, lichtflits, vertraagde tijd bij de kolos). Flits en vertraging vallen weg bij `prefers-reduced-motion`.
+
+Verkeer: `verkeer.js` maakt van de wegen in `world.json` een net (dichtste pad met Dijkstra) waarover auto's, politie, brandweer en ambulance rijden. Agenten schieten zwak mee (geen punten voor de speler), de brandweer blust na ongeveer 20 s water (`brand.blus`) en redt zo het gebouw. Ook inwoners (vluchten voor robots, kunnen sneuvelen: `tref`, `ligt`; de ambulance helpt ze weer overeind), hydranten (`extra.bron`, plaatsen verzonnen) en een helikopter vanaf golf 2.
+
+Weer: `weer.js` (onweer, sneeuw die blijft liggen, lantaarns die aangaan, bliksem, vuurwerk na elke golf). Sneeuw en natheid zitten als uniforms `wS`/`wN` in alle Lambert- en Standard-materialen. In het menu te kiezen; "wisselend" wisselt per golf.
+
+O.L.V.-plein 56 (gebouw 404, Huize Meulemans) gebruikt sinds deze versie de foto "Olv-plein 56" van Likke-D (Wikimedia Commons, CC BY-SA 4.0), met bijgemaakte plint, poort en dakkapellen.
+
+Mensen: `mensen.js` tekent Microsoft Rocketbox-modellen (MIT, zie `ROCKETBOX-LICENSE.txt`). `mensen.json` bevat geometrie en botmatrices per houding, `mens_*.webp` de texturen. Gemaakt met `tools/mensen_haal.py`, `mensen_zetom.js` en `mensen_pak.py`.
+
+Auto's: `autos.js` tekent de modellen uit `autos.json` en `auto_*.webp` (makers en licenties in `autos.md`), dichtbij in detail en veraf in een lichte versie. Gemaakt met `tools/auto_*`. Huizen worden in `world.js` op het hoogste punt van hun grond gezet.
+
+Nacht: `nacht.js` (lichtkaart van alle lantaarns, koplampen, zaklamp, maan); `weer.js` zet dat licht in elk materiaal. Opdrachten: `opdracht.js`, robots krijgen dan een ander mikpunt via `b.mik` in `robots.js`.
+
+Bomen en hagen: `groen.js`. Het beeld `groen.webp` (twijgen, kale takken, haagmuren) is met `tools/bladatlas.py` samengesteld uit gescande bladeren van ambientCG (CC0).
+
+Hulpdiensten besturen: `rijden.js` stuurt, `verkeer.js` (`bestuur`, `klaarzet`) geeft elk voertuig zijn taak. Bloed: `bloed.js`, met knop in het menu. Moeilijkheid: tabel `GRAAD` in `game.js`; het record wordt per graad bijgehouden.
+
+Groter gebied: `tools/breid_uit.py <datamap> <uitvoermap> <oude world.json>` voegt het westen en zuiden toe (Bart Swings, gemeentehuis, De Kempen). Het nulpunt en de volgorde van de oude gebouwen blijven gelijk, anders kloppen `gevels.json` en de opdrachten niet meer. `plekken.js` bouwt de drie plaatsen na; dat KFC Herent op De Kempen speelt, is een aanname.
+
+Verhoog `VERSIE` in `index.html` bij elke online update. Dan haalt de browser alle bestanden opnieuw op, in plaats van oude en nieuwe te mengen.
+
+Gevels buiten het centrum: `gevels4.jpg` (Panoramax: motocultrice/konink360 en Mizuna, CC BY-SA 4.0, ook voor dit bestand) toont het clubhuis van KFC Herent, vier huizen aan de Mechelsesteenweg en zeven huizen in het westen (kant Winkselsesteenweg). `tools/gevels/cand8.py` kiest de foto's, `haal8.py` haalt ze op, `level.py` zet ze waterpas en `pack8.py <oude gevels.json>` maakt het beeldblad en vult `gevels.json` aan. Na `foto2.py` moet `pack8.py` opnieuw lopen.
+
+Effecten: de deeltjes in `fx.js` gebruiken één ruisbeeld voor vuur en rook (gloed `g` boven 0,6 = vuur). `vonk` tekent vonken als strepen, `gloed` de lichtgloed en drukgolf.
+
+Snelheid: de tabel `LV` in `game.js` regelt per trede beeldpunten, zicht, bomen, auto's en schaduwen; de laatste trede wordt onthouden (`herent-trede`). De grond in `world.js` staat in vakken, zodat enkel getekend wordt wat in beeld is.
+
+Opdrachten 6 tot 8 (gemeentehuis, race, KFC Herent) staan ook in `opdracht.js`; `fietsroute` zoekt de route van de race over alle open wegen en paden.
+
+Brug over de spoorweg (Rijweg): `brug` en `dek` in `world.js`. `H(x,z)` geeft het wegdek, `H(x,z,y)` de grond eronder voor wie lager dan het dek zit. `vloer(x,z)` geeft de dikte van het wegdek. Brandweerwagens staan enkel op straat bij brand (`wegB` in `verkeer.js`).
