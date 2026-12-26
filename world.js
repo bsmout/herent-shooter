@@ -228,7 +228,7 @@ function buildWorld(W,A,scene,renderer){
   if(W.b.some(b=>b.plek))plekken({W,H,chunk,scene,add,near,seg,fill,pole});
   for(const[F,R]of chunks.values()){near(add(F.geometry(),fm,true,true),620);if(R.p.length)near(add(R.geometry(),rm,true,true),620)}
   // ---- echte gevels (Panoramax), als fotovlak net voor de muur
-  for(const[im,no]of[[A.gevels,0],[A.gevels2,1],[A.gevels3,2],[A.gevels4,3]])if(im){const{P,N,T,I}=no===2?PG:{P:[],N:[],T:[],I:[]};
+  for(const[im,no]of[[A.gevels,0],[A.gevels2,1],[A.gevels3,2],[A.gevels4,3],[A.gevels5,4]])if(im){const{P,N,T,I}=no===2?PG:{P:[],N:[],T:[],I:[]};
     for(const f of A.gevelData.f){if((f.t|0)!==no)continue;const[x,z,X,Z]=f.e,L=Math.hypot(X-x,Z-z),nx=-(Z-z)/L,nz=(X-x)/L,o=.05,k=P.length/3,[u0,v0,u1,v1]=f.uv;
       P.push(x+nx*o,f.g,z+nz*o,X+nx*o,f.g,Z+nz*o,X+nx*o,f.g+f.h,Z+nz*o,x+nx*o,f.g+f.h,z+nz*o);for(let i=0;i<4;i++)N.push(nx,0,nz);T.push(u0,v0,u1,v0,u1,v1,u0,v1);I.push(k,k+1,k+2,k,k+2,k+3)}
     if(no)for(const f of A.gevelData.g){if((f.t||1)!==no)continue;const k=P.length/3,o=.06;for(const p of f.p){P.push(p[0]+f.n[0]*o,p[1],p[2]+f.n[1]*o);N.push(f.n[0],0,f.n[1]);T.push(p[3],p[4])}for(const i of f.k)I.push(k+i)} // puntgevels en dakkapellen

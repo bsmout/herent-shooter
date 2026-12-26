@@ -37,14 +37,14 @@ function initSloop(E){
     for(const s of world.segs)if(s.b&&!s.own&&(s.bi===o.i||s.bi===undefined&&eigen(o,(s.x1+s.x2)/2,(s.z1+s.z2)/2,0,0,[]))){s.weg=true;s.off=true}
     for(const r of ruiten)if(r.o===o&&!r.leeg)leeg(r);o.gaten=null;ruine(o);
     // stof, gerommel en schade
-    const n=Math.min(110,34+W*2.6);if(af<260)for(let i=0;i<n;i++){const e=o.p[R()*o.p.length|0],f=o.p[(o.p.indexOf(e)+1)%o.p.length],t=R(),x=e[0]+(f[0]-e[0])*t,z=e[1]+(f[1]-e[1])*t,l=Math.hypot(x-cx,z-cz)||1;later.push([R()*2.1,()=>fx.puff(x,g+.6+R()*1.5,z,{vx:(x-cx)/l*(2+R()*4),vy:.8+R()*1.8,vz:(z-cz)/l*(2+R()*4),s:3,e:8+R()*4,a:.72,r:.36+R()*.08,G:.325+R()*.07,b:.285+R()*.06,l:3+R()*2.6,dr:.9})])}
+    const n=Math.min(110,34+W*2.6);if(af<260)for(let i=0;i<n;i++){const e=o.p[R()*o.p.length|0],f=o.p[(o.p.indexOf(e)+1)%o.p.length],t=R(),x=e[0]+(f[0]-e[0])*t,z=e[1]+(f[1]-e[1])*t,l=Math.hypot(x-cx,z-cz)||1;later.push([R()*2.1,()=>fx.puff(x,g+.6+R()*1.5,z,{vx:(x-cx)/l*(2+R()*4),vy:.8+R()*1.8,vz:(z-cz)/l*(2+R()*4),s:3,e:8+R()*4,a:.72,r:0.395,G:0.360,b:0.320,l:3+R()*2.6,dr:.9})])}
     if(af<90){for(const t of[0,.5,1.1,1.8])later.push([t,()=>{burst(cx+(R()-.5)*W*.6,g+hh*.5*(1-t/2.4),cz+(R()-.5)*W*.6,14,7,.28,['#5a3a2c','#7d6a5c','#3a3836','#99908a'],1.8);fx.bump(Math.min(.75,16/(af+14)))}])}
     nz(Math.min(.85,22/(af+16)),3.2,520,45);nz(Math.min(.4,9/(af+12)),1.6,2200,200);if(E.ac&&!E.mute)tone(44,Math.min(.5,12/(af+14)),2.6,24);
     later.push([.7,()=>{for(const b of[...bots])if(!b.T.fly&&dicht(o,b.x,b.z)[0]<3)harm(b,150,false,0,0,3);if(dicht(o,P.x,P.z)[0]<2.6)ouch(28,cx,cz)}]);E.punten(100)}
   const later=[];
   // ---- ruiten
   const klein=(im,f)=>{const w=Math.round(im.width/f),h=Math.round(im.height/f),d=canvas(w,h,g=>g.drawImage(im,0,0,w,h)).getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;return{w,h,d}};
-  const {mask,fotos}=world.ruit,M=klein(mask,4),F=fotos.map(([m,im],i)=>[m,klein(im,[4,2.8,2.4,3][i])]);
+  const {mask,fotos}=world.ruit,M=klein(mask,4),F=fotos.map(([m,im],i)=>[m,klein(im,[4,2.8,2.4,3,3][i])]);
   const stap=[[1,0],[-1,0],[0,1],[0,-1]];
   // groei vanuit het trefpunt tot de rand van de ruit; geeft [x0,y0,x1,y1] in beeldpunten
   function vlek(I,x,y,mx,my,test){const s=y*I.w+x;if(!test(s,s))return null;const z=new Set([s]),q=[s];let a=x,b=x,c=y,d=y;while(q.length){const k=q.pop(),X=k%I.w,Y=k/I.w|0;if(X<a)a=X;if(X>b)b=X;if(Y<c)c=Y;if(Y>d)d=Y;if(b-a>mx||d-c>my)return null;for(const[i,j]of stap){const u=X+i,v=Y+j;if(u<0||v<0||u>=I.w||v>=I.h)continue;const n=v*I.w+u;if(!z.has(n)&&test(n,k)){z.add(n);q.push(n)}}}return{r:[a,c,b+1,d+1],n:z.size}}
