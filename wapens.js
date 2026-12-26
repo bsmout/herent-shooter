@@ -1,4 +1,4 @@
-// De drie wapens in beeld. Vaste onderdelen worden per materiaal samengevoegd; pomp, magazijn en raket bewegen apart.
+// De vier wapens in beeld. Vaste onderdelen worden per materiaal samengevoegd; pomp, magazijn en raket bewegen apart.
 function buildGuns({vs,MT,mats:{dark,steel,blue,red,white,cyan},bx,cy,side}){
   const wood=MT(0x5a3018,{metalness:0,roughness:.62}),skin=MT(0x1b1f22,{metalness:0,roughness:.95}),knuck=MT(0x32383c,{metalness:.1,roughness:.8}),brass=MT(0xb98a3c,{metalness:.9,roughness:.3}),green=MT(0x3c4a2d,{metalness:.15,roughness:.75}),yell=MT(0xd9a514,{metalness:.1,roughness:.7}),lens=new THREE.MeshBasicMaterial({color:0x9fd4e6,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide}),dot=new THREE.MeshBasicMaterial({color:0xff4a3a}),black=MT(0x08090a,{metalness:.2,roughness:.9});
   const bake=g=>{const by=new Map;g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),kids=[];g.traverse(o=>{if(o!==g&&o.userData.los)o.traverse(q=>q.skip=true);if(o.isMesh&&!o.skip){kids.push(o);const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push({g:o.geometry,m,c:o.material.color})}});kids.forEach(o=>o.parent.remove(o));for(const[m,l]of by)g.add(new THREE.Mesh(mergeGeo(l),m))};
@@ -7,7 +7,7 @@ function buildGuns({vs,MT,mats:{dark,steel,blue,red,white,cyan},bx,cy,side}){
   const los=(g,f)=>{const o=new THREE.Group;o.userData.los=true;g.add(o);f(o);bake(o);return o};
   // gehandschoende hand rond een greep, met voorarm
   const hand=(g,x,y,z,ax,az,ry=0,s=1)=>{const h=new THREE.Group;h.position.set(x,y,z);h.rotation.y=ry;g.add(h);bx(h,skin,.062,.075,.085,.012*s,-.01,.012);for(let i=0;i<4;i++){bx(h,skin,.075,.017,.03,-.004*s,.02-i*.019,-.036);bx(h,knuck,.02,.015,.024,.036*s,.02-i*.019,-.03)}bx(h,skin,.024,.026,.06,-.03*s,.03,-.005);const d=new THREE.Vector3(Math.sin(az),-Math.cos(az)*Math.cos(ax),Math.cos(az)*Math.sin(ax)),a=cy(h,skin,.036,.06,.5,d.x*.27,d.y*.27,d.z*.27+.03);a.rotation.set(-ax,0,az);const c=cy(h,knuck,.043,.045,.05,d.x*.07,d.y*.07,d.z*.07+.03);c.rotation.set(-ax,0,az);return h};
-  const guns=[0,1,2].map(i=>{const g=new THREE.Group;g.muz=new THREE.Vector3(0,.012,-.72);
+  const guns=[0,1,2,3].map(i=>{const g=new THREE.Group;g.muz=new THREE.Vector3(0,.012,-.72);
     if(i===0){
       side(g,dark,[[-.1,-.045],[.02,-.05],[.06,-.035],[.24,-.03],[.25,.035],[.2,.05],[-.1,.05]],.052);
       side(g,white,[[.2,-.032],[.46,-.026],[.48,.0],[.46,.036],[.2,.04]],.056);
@@ -32,7 +32,15 @@ function buildGuns({vs,MT,mats:{dark,steel,blue,red,white,cyan},bx,cy,side}){
       bx(g,dark,.045,.02,.12,-.045,.1,-.14);for(const s of[-1,1]){bx(g,dark,.004,.06,.09,-.055+s*.0255,.137,-.14);bx(g,dark,.055,.004,.09,-.055,.137+s*.028,-.14)}bx(g,lens,.047,.052,.002,-.055,.137,-.1);bx(g,cyan,.02,.003,.004,-.055,.137,-.091);bx(g,cyan,.003,.02,.004,-.055,.137,-.0905);bx(g,yell,.004,.05,.12,.0625,.04,-.3);
       const tr=[dark,yell];for(let k=0;k<5;k++)bx(g,tr[k%2],.005,.05,.018,-.0625,.03,.0+k*.018);
       g.raket=los(g,o=>{rocketModel(o,cy,bx,red,steel,dark);o.children.forEach(c=>c);o.position.set(0,.03,-.52)});hand(g,.004,-.1,.01,1.05,.18);hand(g,-.006,-.09,-.23,1.0,-.45,.15,-1);g.muz.set(0,.03,-.62)}
-    bake(g);g.scale.setScalar(i===0?.72:i===1?.78:.8);g.visible=false;g.muz.multiplyScalar(g.scale.x);vs.add(g);return g});
+    if(i===3){const zand=MT(0x4b5052,{metalness:.35,roughness:.6}),kop=new THREE.MeshStandardMaterial({color:0x8fb4c4,roughness:.12,metalness:.6});
+      side(g,zand,[[-.3,-.045],[.4,-.045],[.43,-.02],[.43,.1],[.4,.125],[-.26,.125],[-.3,.09]],.15);bx(g,dark,.162,.182,.035,0,.04,-.1);bx(g,dark,.162,.182,.035,0,.04,.2);bx(g,dark,.166,.186,.05,0,.04,-.425);bx(g,yell,.164,.012,.05,0,.1,-.37);
+      for(const x of[-.036,.036])for(const y of[.004,.076]){cy(g,black,.031,.031,.03,x,y,-.445,'z');buis(g,steel,.034,.03,.03,y,-.452);g.children[g.children.length-1].position.x=x;cy(g,black,.03,.034,.05,x,y,.305,'z')}
+      side(g,dark,[[-.05,-.15],[0,-.16],[.04,-.03],[-.02,-.03]],.036);side(g,dark,[[.2,-.14],[.24,-.145],[.255,-.03],[.205,-.03]],.034);bx(g,black,.09,.035,.17,0,-.06,.17);
+      // zoekkop met schermpje
+      bx(g,dark,.05,.06,.14,-.102,.1,-.12);const oog=new THREE.Mesh(new THREE.SphereGeometry(.021,14,10),kop);oog.position.set(-.102,.1,-.19);g.add(oog);bx(g,black,.062,.05,.008,-.102,.142,-.045);bx(g,cyan,.05,.003,.004,-.102,.142,-.04);bx(g,cyan,.003,.036,.004,-.102,.142,-.04);bx(g,dot,.008,.008,.005,-.092,.15,-.039);
+      g.raketten=[[-.036,.076],[.036,.076],[-.036,.004],[.036,.004]].map(([x,y])=>los(g,o=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.024,14,10),kop);k.position.set(x,y,-.45);o.add(k);cy(o,red,.0245,.0245,.03,x,y,-.44,'z')}));
+      hand(g,.004,-.1,.01,1.05,.18);hand(g,-.006,-.09,-.23,1.0,-.45,.15,-1);g.muz.set(0,.04,-.55)}
+    bake(g);g.scale.setScalar(i===0?.72:i===1?.78:i===3?.6:.8);g.visible=false;g.muz.multiplyScalar(g.scale.x);vs.add(g);return g});
   // uitgeworpen hulzen
   const hg=new THREE.CylinderGeometry(.006,.006,.03,7),hulzen=Array.from({length:8},()=>{const o=new THREE.Mesh(hg,brass);o.visible=false;vs.add(o);return o});let hi=0;
   const eject=(big,p)=>{const o=hulzen[hi=(hi+1)%8];o.material=big?red:brass;o.scale.setScalar(big?1.5:.8);o.position.set(p.x+.03,p.y+.02,p.z-.06);o.v=[.7+Math.random()*.5,.9+Math.random()*.5,.25];o.l=.6;o.visible=true};

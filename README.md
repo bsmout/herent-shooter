@@ -91,3 +91,9 @@ Driften: in `rijden.js` houdt een auto naast zijn snelheid vooruit (`v`) ook een
 Gevels 2: `gevels5.jpg` (Panoramax: konink360 en Mizuna, CC BY-SA 4.0, ook voor dit bestand) toont negen gebouwen: de winkelgevel met Belfius en Okio aan de ringweg (drie foto's aan elkaar), GolfLab, de twee appartementsblokken bij de ING, Leyssens, drie huizen en het grote herenhuis aan de Winkselsesteenweg. `tools/gevels/cand9.py` zoekt huizen zonder eigen foto op alle 360°-foto's, `tegel.py` toont ze, `pack9.py <oude gevels.json>` maakt het blad. Auto's, hagen en een deel van de benedenverdiepingen zijn bijgewerkt of bijgemaakt; het herenhuis is verlengd met twee vensterassen.
 
 Ontploffingen: rook heeft rafelige randen en gloeit na (`g` tussen 0 en 0,45 in `fx.puff`). `los` laat wielen en platen van een auto vliegen (vaste voorraad, ze blijven liggen), `plassen` zijn brandende benzineplassen van 13 s, `aarde` spat op waar `world.zacht` gras of aarde ziet.
+
+Hittezoeker (wapen 4): `zoeker.js` zoekt warme doelen in beeld (robots, helikopters en in de vrije modus voertuigen), zet er tot vier vast en stuurt de raketten bij. Valt het doel weg, dan zoekt de raket zelf een nieuw. Raketten hebben een vuurstaart en rookspoor (`vuurstaart` en `spoor` in `game.js`), ontploffingen vervormen even het beeld (`schok`, in de FXAA-stap) en brokstukken branden na op de grond.
+
+Vliegtuigen: `vlieg.js` laat geregeld een passagiersvliegtuig (zelfgemaakt model, verzonnen maatschappij) laag overkomen. Na 330 schade valt het binnen zes seconden neer op 52 tot 88 m van de speler, breekt in twee en laat het geraakte gebouw instorten.
+
+Online: GitHub Pages toont de branch `master` op https://bsmout.github.io/herent-shooter/. `.nojekyll` laat alle bestanden ongewijzigd doorgaan.

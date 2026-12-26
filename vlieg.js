@@ -1,0 +1,56 @@
+// Passagiersvliegtuigen die laag over Herent vliegen. Neergeschoten vallen ze brandend naar beneden en breken ze bij de inslag in twee.
+function initVlieg(E){
+  const{P,scene,world,fx,burst,nz}=E,R=Math.random,H=world.H,far=(x,z)=>Math.hypot(x-P.x,z-P.z),HP=330,LV=[['#f4f6f8','#0b3d91','#e8b923'],['#f7f7f4','#a3161d','#2b2f36'],['#eef3f6','#0f766e','#f28c28']];
+  // ---- model: neus naar -z, 34 m lang; een voorstuk met vleugels en een staartstuk
+  const huid=LV.map(([w,a,b])=>tex(canvas(1024,256,g=>{g.fillStyle=w;g.fillRect(0,0,1024,256);for(const o of[0,128]){g.fillStyle=a;g.fillRect(0,o+74,1024,9);g.fillStyle=b;g.fillRect(0,o+85,1024,3);g.fillStyle='#1b2430';for(let x=150;x<860;x+=13)g.fillRect(x,o+54,6,9);g.fillStyle='#7f8890';for(const x of[118,500,884])g.strokeRect(x,o+44,15,34);g.fillStyle='#10161d';g.fillRect(22,o+42,26,13);g.save();if(o){g.translate(330,o+42);}else{g.translate(330,o+42)}g.fillStyle=a;g.font='900 34px Overpass,Arial';g.fillText('HERENT AIR',0,0);g.restore()}g.strokeStyle='#0000001c';for(let x=0;x<1024;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,256);g.stroke()}})));
+  const lak=c=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:.25,side:THREE.DoubleSide}),rook=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.95});
+  const romp=(z0,z1,m)=>{const n=14,p=[],uv=[],ix=[],S=26,r=z=>{const u=(z+17)/34;return u<.14?2*Math.sqrt(1-((.14-u)/.14)**2)*1+.02:u>.68?2*(1-((u-.68)/.32)**1.6*.86):2},cy=z=>{const u=(z+17)/34;return u>.68?((u-.68)/.32)**1.7*1.15:u<.14?-.45*((.14-u)/.14)**2:0};
+    for(let i=0;i<=n*2;i++){const z=z0+(z1-z0)*i/(n*2),k=r(z);for(let j=0;j<=S;j++){const a=j/S*Math.PI*2;p.push(Math.sin(a)*k,Math.cos(a)*k+cy(z),z);uv.push((z+17)/34,1-(j/S))}}
+    for(let i=0;i<n*2;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;ix.push(a,a+1,b,b,a+1,b+1)}const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return new THREE.Mesh(g,m)};
+  const vlak=(pts,d,m)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.08,bevelThickness:d*.45,bevelSegments:1});g.translate(0,0,-d/2);return new THREE.Mesh(g,m)};
+  const gT=tex(canvas(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffff88');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)}));
+  const g=new THREE.Group,voor=new THREE.Group,staart=new THREE.Group,mR=new THREE.MeshStandardMaterial({map:huid[0],roughness:.36,metalness:.2,side:THREE.DoubleSide}),mG=lak(0xc9ced3),mS=lak(0x0b3d91),mD=lak(0x2a2d31);g.add(voor,staart);
+  voor.add(romp(-17,5,mR));staart.add(romp(5,17,mR));
+  for(const s of[-1,1]){const w=vlak([[0,-3.4],[s*16.5,3.2],[s*16.5,4.7],[s*5.5,2.6],[0,2.9]],.3,mG);w.rotation.set(Math.PI/2,0,0);w.rotation.order='ZXY';w.rotation.z=s*.075;w.position.y=-1;voor.add(w);
+    const wl=vlak([[0,0],[1.5,0],[1.9,1.9],[1.2,1.9]],.1,mS);wl.rotation.y=-Math.PI/2;wl.position.set(s*16.45,.2,3.2);voor.add(wl);
+    const mo=new THREE.Mesh(new THREE.CylinderGeometry(1.02,.72,3.6,20,1,true),mG);mo.rotation.x=-Math.PI/2;mo.position.set(s*5.4,-1.95,-1.9);voor.add(mo);const ri=new THREE.Mesh(new THREE.TorusGeometry(1.02,.09,8,24),mS);ri.position.set(s*5.4,-1.95,-3.7);voor.add(ri);const fa=new THREE.Mesh(new THREE.CircleGeometry(.98,20),mD);fa.rotation.y=Math.PI;fa.position.set(s*5.4,-1.95,-3.4);voor.add(fa);const ui=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6,14),mD);ui.rotation.x=Math.PI/2;ui.position.set(s*5.4,-1.95,.2);voor.add(ui);const py=new THREE.Mesh(new THREE.BoxGeometry(.25,.9,2.6),mG);py.position.set(s*5.4,-1,-.8);voor.add(py);
+    const h=vlak([[0,0],[s*5.6,2.6],[s*5.6,3.7],[0,2.9]],.18,mG);h.rotation.x=Math.PI/2;h.position.set(0,1.1,12.6);staart.add(h)}
+  const kiel=vlak([[-10.2,1.6],[-13.6,7.2],[-15.6,7.2],[-15.4,1.4]],.22,mS);kiel.rotation.y=Math.PI/2;staart.add(kiel);
+  const li=[[-16.6,.5,4,0xff2a1a],[16.6,.5,4,0x2aff5a],[0,-2.3,0,0xff3020],[0,7.4,15.4,0xffffff]].map(([x,y,z,c])=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gT,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.set(x,y,z);s.scale.setScalar(3);g.add(s);return s});
+  g.rotation.order='YXZ';g.visible=false;scene.add(g);
+  const o={vlieg:true,g,x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,hp:0,val:0,wrak:0},na=[];let wacht=14,t=0,wop=0,nr=0;
+  const verfbij=k=>{for(const m of[mR,mG,mS,mD]){m.color.setHex(k?0x1c1c1d:m===mR?0xffffff:m===mG?0xc9ced3:m===mS?+('0x'+LV[nr%3][1].slice(1)):0x2a2d31)}};
+  function start(){nr++;const a=R()*6.28,s=(R()<.5?-1:1)*(20+R()*55);mR.map=huid[nr%3];verfbij(false);voor.position.set(0,0,0);voor.rotation.set(0,0,0);staart.position.set(0,0,0);staart.rotation.set(0,0,0);Object.assign(o,{hp:HP,val:0,wrak:0,vx:-Math.sin(a)*40,vy:0,vz:-Math.cos(a)*40,yaw:a,rol:0});o.x=P.x+Math.sin(a)*560+Math.cos(a)*s;o.z=P.z+Math.cos(a)*560-Math.sin(a)*s;o.y=H(P.x,P.z)+72+R()*26;g.visible=true;zet()}
+  const zet=()=>{g.position.set(o.x,o.y,o.z);g.rotation.set(Math.atan2(o.vy,Math.hypot(o.vx,o.vz)),o.yaw,o.rol)};
+  const punt=(x,y,z)=>new THREE.Vector3(x,y,z).applyEuler(g.rotation).add(g.position);
+  function pijn(d){if(o.val||o.wrak||!g.visible)return;const was=o.hp;o.hp-=d;if(was>HP*.6&&o.hp<=HP*.6){o.kant=R()<.5?-1:1;const p=punt(o.kant*5.4,-2,0);fx.blast(p.x,p.y,p.z,.9)}if(o.hp>0)return;
+    // de val: van de huidige koers naar een plek in de buurt, goed te zien maar niet boven op de speler
+    o.kant=o.kant||1;o.val=.001;const T=5.6;let X=o.x+o.vx*2.6-P.x,Z=o.z+o.vz*2.6-P.z,l=Math.hypot(X,Z)||1;const L=Math.max(52,Math.min(88,l));{const h=Math.atan2(Z,X),ey=P.y+1.6;let best=null;
+      // liefst een plek waar je de vuurbal boven de daken ziet, zo dicht mogelijk bij de koers
+      for(let i=0;i<40;i++){const a=h+(i%2?1:-1)*(i>>1)*.13,q=i%3?L:58+R()*24,x=P.x+Math.cos(a)*q,z=P.z+Math.sin(a)*q;if(!world.binnen(x,z,20))continue;const Y=H(x,z)+9-ey,d=Math.hypot(x-P.x,Y,z-P.z);if(world.ray(P.x,ey,P.z,(x-P.x)/d,Y/d,(z-P.z)/d,d)>d-14){best=[x,z];break}}
+      [X,Z]=best||[P.x+X/l*L,P.z+Z/l*L]}for(let i=0;i<30&&!world.binnen(X,Z,20);i++){X+=(P.x-X)*.08;Z+=(P.z-Z)*.08}o.T=T;o.ax=2*(X-o.x-o.vx*T)/(T*T);o.az=2*(Z-o.z-o.vz*T)/(T*T);o.ay=2*(H(X,Z)-o.y)/(T*T);
+    const p=punt(o.kant*5.4,-2,0);fx.blast(p.x,p.y,p.z,1.6);burst(p.x,p.y,p.z,50,14,.3,['#c9ced3','#55585c','#1a1a1c','#ffb040'],2.4);E.neer()}
+  function inslag(){const s=Math.hypot(o.vx,o.vz)||1,ux=o.vx/s,uz=o.vz/s,gy=H(o.x,o.z);o.val=0;o.wrak=.01;const x=o.x,z=o.z;
+    E.boom(x,Math.max(o.y,gy+1.5),z,15,230);fx.bump(Math.min(1.4,40/(far(x,z)+12)));burst(x,gy+3,z,90,22,.4,['#c9ced3','#1a1a1c','#55585c',LV[nr%3][1],'#ffb040'],3);nz(Math.min(.9,30/(far(x,z)+20)),2.6,700,35);
+    // het geraakte gebouw stort in; de brandstof ontploft verder in de vliegrichting
+    for(const b of E.brand.B)if(!b.in&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1){E.sloop.stort(b);break}
+    for(let i=1;i<5;i++){const X=x+ux*i*6+(R()-.5)*7,Z=z+uz*i*6+(R()-.5)*7;na.push([i*.17,()=>E.boom(X,H(X,Z)+1.5,Z,9.5,110)])}na.push([1.5,()=>fx.blast(x,gy+3,z,2.2)]);
+    // vuurbal die boven de daken uitstijgt, met een hoge rookzuil
+    for(let i=0;i<46;i++){const a=R()*6.28,v=R()*9;fx.puff(x+Math.cos(a)*v*.4,gy+3+R()*6,z+Math.sin(a)*v*.4,{vx:Math.cos(a)*v,vy:9+R()*17,vz:Math.sin(a)*v,s:3+R()*2.5,e:7+R()*5,a:.95,r:1,G:.55+R()*.2,b:.2,g:.95,l:1.3+R()*1.2,dr:1.1,vs:1})}for(let i=0;i<9;i++)na.push([.35+i*.22,()=>{for(let k=0;k<5;k++)fx.puff(x+(R()-.5)*8,gy+6+R()*8,z+(R()-.5)*8,{vx:(R()-.5)*3,vy:8+R()*7,vz:(R()-.5)*3,s:4,e:9+R()*5,a:.62,r:.11,G:.105,b:.1,g:.12,l:4+R()*3,dr:.5,vs:1})}]);
+    // wrakstukken op de dichtstbijzijnde vrije plek
+    const vrij=(X,Z)=>{for(let r=0;r<34;r+=2)for(let k=0;k<10;k++){const a=k*.628+r,q=X+Math.cos(a)*r,w=Z+Math.sin(a)*r;if(!world.blocked(q,w))return[q,w]}return[X,Z]},A=vrij(x,z),B=vrij(x-ux*17,z-uz*17);verfbij(true);o.x=A[0];o.z=A[1];o.y=H(o.x,o.z)+1.1;o.rol=o.kant*.22;g.position.set(o.x,o.y,o.z);g.rotation.set(-.05,o.yaw,o.rol);g.updateMatrixWorld(true);
+    const q=g.worldToLocal(new THREE.Vector3(B[0],H(B[0],B[1])+1.2,B[1]));staart.position.set(q.x,q.y,q.z-11);staart.rotation.set(0,.5*o.kant,.6*o.kant);o.B=B;li.forEach(l=>l.material.opacity=0)}
+  function update(dt){t+=dt;for(let i=na.length;i--;)if((na[i][0]-=dt)<=0)na.splice(i,1)[0][1]();
+    if(!g.visible){if((wacht-=dt)<=0)start();return}
+    if(o.wrak){o.wrak+=dt;if(o.wrak<40&&far(o.x,o.z)<220){for(const[X,Z,k]of[[o.x,o.z,1],[o.B[0],o.B[1],.6]]){if(R()<dt*34*k)fx.flame(X+(R()-.5)*9,H(X,Z)+1,Z+(R()-.5)*9,2.1);if(R()<dt*12*k)fx.smoke(X+(R()-.5)*6,H(X,Z)+3,Z+(R()-.5)*6,2.8,.04)}}if(o.wrak>45&&(far(o.x,o.z)>70||o.wrak>90)){g.visible=false;wacht=25+R()*25}return}
+    const d=Math.hypot(o.x-P.x,o.y-P.y,o.z-P.z);
+    if(o.val){o.val+=dt;const u=o.val/o.T;o.vx+=o.ax*dt;o.vy+=o.ay*dt;o.vz+=o.az*dt;const s=Math.hypot(o.vx,o.vy,o.vz)||1,st=s*dt,k=world.ray(o.x,o.y,o.z,o.vx/s,o.vy/s,o.vz/s,st+2);o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const w=Math.atan2(-o.vx,-o.vz),e=Math.atan2(Math.sin(w-o.yaw),Math.cos(w-o.yaw));o.yaw+=e*Math.min(1,dt*1.8);o.rol+=o.kant*-dt*(.12+u*.75);zet();
+      const p=punt(o.kant*5.4,-1.8,1);for(let i=0;i<3;i++){const f=i/3*dt,q=[p.x-o.vx*f+(R()-.5)*1.4,p.y-o.vy*f+(R()-.5)*1.4,p.z-o.vz*f+(R()-.5)*1.4];fx.puff(...q,{vx:o.vx*.12,vy:1.4,vz:o.vz*.12,s:1.8,e:5.5,a:.6,r:.1,G:.095,b:.09,l:3+R()*2.4,vs:i<2})}for(let i=0;i<2;i++)fx.flame(p.x-o.vx*dt*i/2,p.y-o.vy*dt*i/2,p.z-o.vz*dt*i/2,2.6);
+      if((wop-=dt)<0){wop=.16;E.tone(Math.max(130,620-o.val*85),Math.min(.07,6/d),.2,Math.max(110,580-o.val*85));nz(Math.min(.3,16/d),.3,900,160)}
+      if(k<st+1.9||o.y<H(o.x,o.z)+1.6||o.val>o.T+2)inslag()}
+    else{o.x+=o.vx*dt;o.z+=o.vz*dt;zet();if(o.hp<HP*.6){const p=punt((o.kant||1)*5.4,-1.9,1.5);fx.puff(p.x,p.y,p.z,{vx:o.vx*.1,vy:.6,vz:o.vz*.1,s:.9,e:3.4,a:.45,r:.16,G:.155,b:.15,l:2+R()*1.5});if(R()<.5)fx.flame(p.x,p.y,p.z,1.1)}if((wop-=dt)<0){wop=.22;nz(Math.min(.2,9/d),.5,520,240)}if(d>640){g.visible=false;wacht=22+R()*30}}
+    li.forEach((l,i)=>l.material.opacity=o.wrak?0:i<2?.9:(t*1.1+i*.5)%1<.1?1:0)}
+  // afstand langs een straal tot romp of vleugels, of null
+  function straal(ox,oy,oz,dx,dy,dz,max){if(!g.visible||o.val||o.wrak)return null;let b=max,r=null;const c=Math.cos(o.yaw),s=Math.sin(o.yaw);for(const[x,y,z,q]of[[0,0,-14,1.9],[0,0,-10.5,2.1],[0,0,-7,2.1],[0,0,-3.5,2.4],[0,0,0,2.4],[0,0,3.5,2.3],[0,0,7,2.1],[0,.4,10.5,1.9],[0,1.5,14,2],[0,5,14,1.8],[-5.4,-1.6,-1.5,1.7],[5.4,-1.6,-1.5,1.7],[-9.5,-.5,2,1.5],[9.5,-.5,2,1.5],[-13.5,0,3.2,1.2],[13.5,0,3.2,1.2]]){const X=o.x+x*c+z*s-ox,Y=o.y+y-oy,Z=o.z-x*s+z*c-oz,t=X*dx+Y*dy+Z*dz,e=q*q-(X*X+Y*Y+Z*Z-t*t);if(t>0&&e>0&&t-Math.sqrt(e)<b){b=Math.max(0,t-Math.sqrt(e));r=b}}return r}
+  return{update,o,pijn,straal,start,knal(x,y,z,k){if(!g.visible||o.val||o.wrak)return;const c=-Math.sin(o.yaw),s=-Math.cos(o.yaw),q=Math.max(-16,Math.min(16,(x-o.x)*c+(z-o.z)*s)),d=Math.hypot(o.x+c*q-x,o.y-y,o.z+s*q-z);if(d<9*k)pijn(190*k*(1-d/(13*k)))},
+    punten(dot){if(g.visible&&!o.wrak)dot(o.x,o.z,'#ffffff',6)},reset(){na.length=0;g.visible=false;o.val=o.wrak=0;o.kant=0;wacht=14}}}
