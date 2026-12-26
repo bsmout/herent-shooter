@@ -33,7 +33,9 @@ function initTank(E){
   function zet(dt=0){const f=[Math.cos(c.r),-Math.sin(c.r)],h=(a,b)=>at(c.p.x+f[0]*a-f[1]*b,c.p.z+f[1]*a+f[0]*b),A=h(2.8,0),B=h(-2.8,0),C=h(0,1.4),D=h(0,-1.4),y=Math.max((A+B)/2,(C+D)/2,at(c.p.x,c.p.z)-.25),k=dt?1-Math.exp(-dt*9):1;c.p.y+=(y-c.p.y)*(dt?1-Math.exp(-dt*14):1);c.pt=(c.pt||0)+(Math.atan2(A-B,5.6)-(c.pt||0))*k;c.rl=(c.rl||0)+(Math.atan2(D-C,2.8)-(c.rl||0))*k;
     g.position.copy(c.p);const s=t.slag;g.rotation.set(c.rl+Math.sin(t.th)*s*.05,c.r,c.pt+Math.cos(t.th)*s*.05);toren.rotation.y=t.th;loop.rotation.z=t.lp;loop.position.x=1.35-s*.42;banden.forEach((q,i)=>q.offset.y=t.tr[i])}
   function klaar(){Object.assign(c,{hp:HP,dead:false,v:0,pt:0,rl:0});Object.assign(t,{weg:0,laad:0,th:0,lp:0,slag:0,mg:false});c.p.set(t.px,H(t.px,t.pz),t.pz);c.r=t.pr;g.visible=true;zet()}
-  function plaats(){t.aan=false;for(const s of plat)s.off=false;plat=[];const h=E.lucht.h,b=E.opdracht?null:E.lucht.zoekPlek((x,z)=>E.lucht.h.er&&Math.hypot(x-h.px,z-h.pz)<11);t.er=!!b;g.visible=t.er;if(!b)return;t.px=b[0];t.pz=b[1];const o=world.onRoad(b[0],b[1]);t.pr=o?-Math.atan2(o.z-b[1],o.x-b[0]):R()*6;klaar()}
+  // staat er al een geparkeerde auto of een politiewagen, ambulance of brandweerwagen?
+  const vol=(x,z)=>world.cars.some(o=>!o.dead&&Math.hypot(o.p.x-x,o.p.z-z)<4.4+(o.L||2.2))||E.wagens().some(o=>!o.weg&&!o.wrak&&Math.hypot(o.x-x,o.z-z)<4.6+(o.L||2.3));
+  function plaats(){t.aan=false;for(const s of plat)s.off=false;plat=[];const h=E.lucht.h,b=E.opdracht?null:E.lucht.zoekPlek((x,z)=>E.lucht.h.er&&Math.hypot(x-h.px,z-h.pz)<11||vol(x,z));t.er=!!b;g.visible=t.er;if(!b)return;t.px=b[0];t.pz=b[1];const o=world.onRoad(b[0],b[1]);t.pr=o?-Math.atan2(o.z-b[1],o.x-b[0]):R()*6;klaar()}
   function pijn(d){if(!t.aan||P.god||c.dead)return;t.rust=0;c.hp-=d*(d>60?.55:.3);if(d>20)nz(Math.min(.5,d*.006),.3,1900,120);if(c.hp<=0){c.hp=0;kapot()}E.hud()}
   function kapot(){const{x,y,z}=c.p;c.dead=true;uit(true);t.weg=.01;g.visible=false;P.schild=E.time+.4;E.boom(x,y+1,z,8,140);P.schild=0;burst(x,y+2,z,50,13,.25,['#4d5a36','#2f3a26','#6b5437','#2a2b2a','#ffb040'],2);fx.bump(.9);E.ouch(30);E.msg('Je tank is vernield! Straks staat er een nieuwe',2.6)}
   const near=()=>{if(!t.er||t.aan||t.weg)return false;const dx=P.x-c.p.x,dz=P.z-c.p.z,l=dx*Math.cos(c.r)-dz*Math.sin(c.r),w=dx*Math.sin(c.r)+dz*Math.cos(c.r);return Math.abs(l)<c.L+1.5&&Math.abs(w)<c.B+1.5&&Math.abs(P.y-c.p.y)<2.5};
@@ -60,7 +62,7 @@ function initTank(E){
     if(R()<dt*(gas?16:5))fx.puff(c.p.x-f[0]*3.9,c.p.y+1.4,c.p.z-f[1]*3.9,{vx:-f[0]*1.6,vy:.8,vz:-f[1]*1.6,s:.25,e:1.5,a:gas?.3:.15,r:.12,G:.12,b:.12,l:1.1,dr:1.4});if(c.hp<HP*.35&&R()<dt*18)fx.smoke(c.p.x-f[0]*2,c.p.y+2,c.p.z-f[1]*2,.9,.12);
     fx.bump(Math.min(.03,s*.0025));t.tik+=Math.abs(c.v)*dt;if(t.tik>.9){t.tik=0;nz(.05,.05,1800,700,'bandpass')}
     zet(dt);P.x=c.p.x;P.y=c.p.y;P.z=c.p.z;P.vx=f[0]*c.v;P.vz=f[1]*c.v;P.vy=0;P.air=false;P.pitch=kl(P.pitch,-.45,.5)}
-  function altijd(dt){if(!t.er)return;if(t.weg&&(t.weg+=dt)>25&&Math.hypot(P.x-t.px,P.z-t.pz)>7){klaar();E.msg('Er staat een nieuwe tank klaar',2.4)}
+  function altijd(dt){if(!t.er)return;if(t.weg&&(t.weg+=dt)>25&&Math.hypot(P.x-t.px,P.z-t.pz)>7&&!vol(t.px,t.pz)){klaar();E.msg('Er staat een nieuwe tank klaar',2.4)}
     // de lege tank is een hindernis
     if(!t.aan&&!t.weg){t.dr=0;const dx=P.x-c.p.x,dz=P.z-c.p.z;if(!E.bezig&&dx*dx+dz*dz<30&&P.y<c.p.y+2.2){const C=Math.cos(c.r),S=Math.sin(c.r);let l=dx*C-dz*S,w=dx*S+dz*C;const a=c.L+.4,b=c.B+.4;if(Math.abs(l)<a&&Math.abs(w)<b){if(a-Math.abs(l)<b-Math.abs(w))l=Math.sign(l||1)*a;else w=Math.sign(w||1)*b;P.x=c.p.x+l*C+w*S;P.z=c.p.z-l*S+w*C}}}geluid()}
   const cp=new THREE.Vector3,kv=new THREE.Vector3;
