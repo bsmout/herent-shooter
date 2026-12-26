@@ -92,7 +92,7 @@ Gevels 2: `gevels5.jpg` (Panoramax: konink360 en Mizuna, CC BY-SA 4.0, ook voor 
 
 Ontploffingen: rook heeft rafelige randen en gloeit na (`g` tussen 0 en 0,45 in `fx.puff`). `los` laat wielen en platen van een auto vliegen (vaste voorraad, ze blijven liggen), `plassen` zijn brandende benzineplassen van 13 s, `aarde` spat op waar `world.zacht` gras of aarde ziet.
 
-Hittezoeker (wapen 4): `zoeker.js` zoekt warme doelen in beeld (robots, helikopters en in de vrije modus voertuigen), zet er tot vier vast en stuurt de raketten bij. Valt het doel weg, dan zoekt de raket zelf een nieuw. Raketten hebben een vuurstaart en rookspoor (`vuurstaart` en `spoor` in `game.js`), ontploffingen vervormen even het beeld (`schok`, in de FXAA-stap) en brokstukken branden na op de grond.
+Hittezoeker (wapen 4): `zoeker.js` zoekt warme doelen in beeld (vliegtuigen, helikopters, rijdende en geparkeerde wagens, robots), kadert het doel het dichtst bij het kruis rood in en stuurt elke raket daar recht naartoe, met voorhouden. Valt het doel weg, dan vliegt de raket rechtdoor. Raketten hebben een vuurstaart en rookspoor (`vuurstaart` en `spoor` in `game.js`), ontploffingen vervormen even het beeld (`schok`, in de FXAA-stap) en brokstukken branden na op de grond.
 
 Vliegtuigen: `vlieg.js` laat geregeld een passagiersvliegtuig (zelfgemaakt model, verzonnen maatschappij) laag overkomen. Na 330 schade valt het binnen zes seconden neer op 52 tot 88 m van de speler, breekt in twee en laat het geraakte gebouw instorten.
 

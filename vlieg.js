@@ -28,7 +28,7 @@ function initVlieg(E){
     o.kant=o.kant||1;o.val=.001;const T=5.6;let X=o.x+o.vx*2.6-P.x,Z=o.z+o.vz*2.6-P.z,l=Math.hypot(X,Z)||1;const L=Math.max(52,Math.min(88,l));{const h=Math.atan2(Z,X),ey=P.y+1.6;let best=null;
       // liefst een plek waar je de vuurbal boven de daken ziet, zo dicht mogelijk bij de koers
       for(let i=0;i<40;i++){const a=h+(i%2?1:-1)*(i>>1)*.13,q=i%3?L:58+R()*24,x=P.x+Math.cos(a)*q,z=P.z+Math.sin(a)*q;if(!world.binnen(x,z,20))continue;const Y=H(x,z)+9-ey,d=Math.hypot(x-P.x,Y,z-P.z);if(world.ray(P.x,ey,P.z,(x-P.x)/d,Y/d,(z-P.z)/d,d)>d-14){best=[x,z];break}}
-      [X,Z]=best||[P.x+X/l*L,P.z+Z/l*L]}for(let i=0;i<30&&!world.binnen(X,Z,20);i++){X+=(P.x-X)*.08;Z+=(P.z-Z)*.08}o.T=T;o.ax=2*(X-o.x-o.vx*T)/(T*T);o.az=2*(Z-o.z-o.vz*T)/(T*T);o.ay=2*(H(X,Z)-o.y)/(T*T);
+      [X,Z]=best||[P.x+X/l*L,P.z+Z/l*L]}for(let i=0;i<30&&!world.binnen(X,Z,20);i++){X+=(P.x-X)*.08;Z+=(P.z-Z)*.08}o.duur=T;o.ax=2*(X-o.x-o.vx*T)/(T*T);o.az=2*(Z-o.z-o.vz*T)/(T*T);o.ay=2*(H(X,Z)-o.y)/(T*T);
     const p=punt(o.kant*5.4,-2,0);fx.blast(p.x,p.y,p.z,1.6);burst(p.x,p.y,p.z,50,14,.3,['#c9ced3','#55585c','#1a1a1c','#ffb040'],2.4);E.neer()}
   function inslag(){const s=Math.hypot(o.vx,o.vz)||1,ux=o.vx/s,uz=o.vz/s,gy=H(o.x,o.z);o.val=0;o.wrak=.01;const x=o.x,z=o.z;
     E.boom(x,Math.max(o.y,gy+1.5),z,15,230);fx.bump(Math.min(1.4,40/(far(x,z)+12)));burst(x,gy+3,z,90,22,.4,['#c9ced3','#1a1a1c','#55585c',LV[nr%3][1],'#ffb040'],3);nz(Math.min(.9,30/(far(x,z)+20)),2.6,700,35);
@@ -44,10 +44,10 @@ function initVlieg(E){
     if(!g.visible){if((wacht-=dt)<=0)start();return}
     if(o.wrak){o.wrak+=dt;if(o.wrak<40&&far(o.x,o.z)<220){for(const[X,Z,k]of[[o.x,o.z,1],[o.B[0],o.B[1],.6]]){if(R()<dt*34*k)fx.flame(X+(R()-.5)*9,H(X,Z)+1,Z+(R()-.5)*9,2.1);if(R()<dt*12*k)fx.smoke(X+(R()-.5)*6,H(X,Z)+3,Z+(R()-.5)*6,2.8,.04)}}if(o.wrak>45&&(far(o.x,o.z)>70||o.wrak>90)){g.visible=false;wacht=25+R()*25}return}
     const d=Math.hypot(o.x-P.x,o.y-P.y,o.z-P.z);
-    if(o.val){o.val+=dt;const u=o.val/o.T;o.vx+=o.ax*dt;o.vy+=o.ay*dt;o.vz+=o.az*dt;const s=Math.hypot(o.vx,o.vy,o.vz)||1,st=s*dt,k=world.ray(o.x,o.y,o.z,o.vx/s,o.vy/s,o.vz/s,st+2);o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const w=Math.atan2(-o.vx,-o.vz),e=Math.atan2(Math.sin(w-o.yaw),Math.cos(w-o.yaw));o.yaw+=e*Math.min(1,dt*1.8);o.rol+=o.kant*-dt*(.12+u*.75);zet();
+    if(o.val){o.val+=dt;const u=o.val/o.duur;o.vx+=o.ax*dt;o.vy+=o.ay*dt;o.vz+=o.az*dt;const s=Math.hypot(o.vx,o.vy,o.vz)||1,st=s*dt,k=world.ray(o.x,o.y,o.z,o.vx/s,o.vy/s,o.vz/s,st+2);o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const w=Math.atan2(-o.vx,-o.vz),e=Math.atan2(Math.sin(w-o.yaw),Math.cos(w-o.yaw));o.yaw+=e*Math.min(1,dt*1.8);o.rol+=o.kant*-dt*(.12+u*.75);zet();
       const p=punt(o.kant*5.4,-1.8,1);for(let i=0;i<3;i++){const f=i/3*dt,q=[p.x-o.vx*f+(R()-.5)*1.4,p.y-o.vy*f+(R()-.5)*1.4,p.z-o.vz*f+(R()-.5)*1.4];fx.puff(...q,{vx:o.vx*.12,vy:1.4,vz:o.vz*.12,s:1.8,e:5.5,a:.6,r:.1,G:.095,b:.09,l:3+R()*2.4,vs:i<2})}for(let i=0;i<2;i++)fx.flame(p.x-o.vx*dt*i/2,p.y-o.vy*dt*i/2,p.z-o.vz*dt*i/2,2.6);
       if((wop-=dt)<0){wop=.16;E.tone(Math.max(130,620-o.val*85),Math.min(.07,6/d),.2,Math.max(110,580-o.val*85));nz(Math.min(.3,16/d),.3,900,160)}
-      if(k<st+1.9||o.y<H(o.x,o.z)+1.6||o.val>o.T+2)inslag()}
+      if(k<st+1.9||o.y<H(o.x,o.z)+1.6||o.val>o.duur+2)inslag()}
     else{o.x+=o.vx*dt;o.z+=o.vz*dt;zet();if(o.hp<HP*.6){const p=punt((o.kant||1)*5.4,-1.9,1.5);fx.puff(p.x,p.y,p.z,{vx:o.vx*.1,vy:.6,vz:o.vz*.1,s:.9,e:3.4,a:.45,r:.16,G:.155,b:.15,l:2+R()*1.5});if(R()<.5)fx.flame(p.x,p.y,p.z,1.1)}if((wop-=dt)<0){wop=.22;nz(Math.min(.2,9/d),.5,520,240)}if(d>640){g.visible=false;wacht=22+R()*30}}
     li.forEach((l,i)=>l.material.opacity=o.wrak?0:i<2?.9:(t*1.1+i*.5)%1<.1?1:0)}
   // afstand langs een straal tot romp of vleugels, of null
