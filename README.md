@@ -96,4 +96,6 @@ Hittezoeker (wapen 4): `zoeker.js` zoekt warme doelen in beeld (vliegtuigen, hel
 
 Vliegtuigen: `vlieg.js` laat geregeld een passagiersvliegtuig (zelfgemaakt model, verzonnen maatschappij) laag overkomen. Na 330 schade valt het binnen zes seconden neer op 52 tot 88 m van de speler, breekt in twee en laat het geraakte gebouw instorten.
 
+Eigen helikopter: `helico.js` zoekt bij elk begin een open plek binnen 90 m en zet daar een landingsplaats met een helikopter (zelfgemaakt model). F = instappen, E stijgen, Shift dalen, G doelzoekende raket, vuurknop = boordkanon. Op de landingsplaats wordt hij hersteld en herladen; na een crash staat er na 25 seconden een nieuwe. In opdrachten is hij er niet.
+
 Online: GitHub Pages toont de branch `master` op https://bsmout.github.io/herent-shooter/. `.nojekyll` laat alle bestanden ongewijzigd doorgaan.
