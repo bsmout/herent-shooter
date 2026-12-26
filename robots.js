@@ -81,7 +81,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.85),clamp(vS.x,0.,1.)*.75);`)
       // omsingelen: twee doelpunten links en rechts van de lijn tussen jou en de groep
       let cx=0,cz=0,n=0;for(const b of bots)if(!b.T.fly){cx+=b.x-P.x;cz+=b.z-P.z;n++}if(n>1){const a=Math.atan2(cz,cx);flank.forEach((f,i)=>{const g=world.ringCell(a+(i?-1:1)*1.9);if(g){f.flow(...g);f.ok=true}else f.ok=false})}else flank[0].ok=flank[1].ok=false}
     const lk=E.look();
-    for(const b of[...bots]){const P=b.mik||E.P,F=b.mik?b.mik.veld:world,raak=(d,x,z)=>b.mik?E.schade(d,b.T.big>3):ouch(d,x,z),T=b.T,dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz)||.01,ey=b.y+(T.fly?0:b.h*.78),dy=P.y+1.3-ey,D=Math.hypot(d,dy)||1;b.cd-=dt;b.see-=dt;b.flash-=dt;b.hurtT-=dt;b.tm-=dt;b.pt=lerp(b.pt,b.los?Math.atan2(dy,d):0,Math.min(1,dt*6));
+    for(const b of[...bots]){const P=b.mik||E.P,F=b.mik?b.mik.veld:world,raak=(d,x,z)=>b.mik?b.mik.speler?E.treffer(b.mik,d,x,z):E.schade(d,b.T.big>3):ouch(d,x,z),T=b.T,dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz)||.01,ey=b.y+(T.fly?0:b.h*.78),dy=P.y+1.3-ey,D=Math.hypot(d,dy)||1;b.cd-=dt;b.see-=dt;b.flash-=dt;b.hurtT-=dt;b.tm-=dt;b.pt=lerp(b.pt,b.los?Math.atan2(dy,d):0,Math.min(1,dt*6));
       b.chk-=dt;if(b.chk<0){b.chk=.2+R()*.06;b.los=D<70&&world.ray(b.x,ey,b.z,dx/D,dy/D,dz/D,D)>=D-.05;if(b.los)b.see=2.2}
       let ux=0,uz=0,sp=T.sp*(1+Math.min(.4,E.wave*.025));b.duck=false;const busy=b.wind>0||b.bur>0;
       if(T.fly){const w=d>15?1:d<9?-1:0,q=b.side;ux=dx/d*w-dz/d*.7*q;uz=dz/d*w+dx/d*.7*q;const ty=Math.max(world.H(b.x,b.z)+(b.los?4.2:15)+Math.sin(E.time*1.7+b.sd),P.y+2);b.y+=(ty-b.y)*dt*1.5;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;if(R()<dt*.3)b.side*=-1;
@@ -117,9 +117,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.85),clamp(vS.x,0.,1.)*.75);`)
       if(T.big>3&&d<110&&R()<dt*7){S1.set((R()<.5?-1:1)*.09,.9,.33);b.j.tor.localToWorld(S1);fx().smoke(S1.x,S1.y,S1.z,.55,.1)}
       b.h=T.h*(1-.17*b.cr);pose(b,dt)}
     draw(dt)}
+  // samen spelen, bij de gasten: robots alleen tonen; de gastheer berekent ze
+  function toon(dt){for(const b of bots){b.flash-=dt;b.hurtT-=dt;if(b.stomp>0&&(b.stomp-=dt)<=0){const k=b.T.big>3;fx().ring(b.x,b.z,k?2:1.1);nz(.4,.6,420,50);burst(b.x,b.y+.2,b.z,30,7,.18,['#a39884','#8d8370','#6d6558'],.9)}b.h=b.T.h*(1-.17*b.cr);pose(b,dt)}draw(dt)}
+  // een schot van een robot dat via de gastheer binnenkomt; gr: 0 klein, 1 reus, 2 kolos, 3 raket
+  function schot(x,y,z,vx,vy,vz,gr,dmg,ax,az){let m;if(gr===3){m=E.raket.clone();m.scale.setScalar(2.1)}else{m=new THREE.Mesh(ball0,glow);const s=[.085,.2,.34][gr];m.scale.set(s,s,s*3.4)}m.position.set(x,y,z);scene.add(m);m.lookAt(gr===3?x-vx:x+vx,gr===3?y-vy:y+vy,gr===3?z-vz:z+vz);shots.push({g:m,x,y,z,vx,vy,vz,l:gr===3?6:4,rk:gr===3,dmg,fx:ax,fz:az});const d=Math.hypot(x-P.x,z-P.z);burst(x,y,z,2,2,.05,['#ffd0a0','#ff7a3a'],.18);bp(Math.min(.12,2/(d+4)),.13,gr?300:560,gr?70:150,'sawtooth')}
   function draw(dt){for(const k in kinds)kinds[k].n=0;
     for(const b of bots){b.j.r.updateMatrixWorld(true);const c=b.wind>0?1-b.wind/((b.t==='hond'?.34:b.T.wind)||1):b.bur>0||b.stomp>0?1:0,f=Math.max(0,b.flash/.09);for(const o of b.j.all)put(o.kind,o.matrixWorld,f,c,b.tn)}
     for(let i=wreck.length;i--;){const w=wreck[i];w.l-=dt;if(w.l<=0){wreck.splice(i,1);continue}w.vy-=15*dt;w.p.x+=w.vx*dt;w.p.y+=w.vy*dt;w.p.z+=w.vz*dt;const g=world.H(w.p.x,w.p.z,w.p.y)+.09*w.s.x;if(w.p.y<g){w.p.y=g;w.vy=w.vy<-1.5?-w.vy*.32:0;w.vx*=.6;w.vz*=.6;w.ax*=.5;w.ay*=.5;w.az*=.5}w.q.premultiply(Q1.setFromEuler(E1.set(w.ax*dt,w.ay*dt,w.az*dt)));w.hot*=Math.exp(-dt*4);M1.compose(w.p,w.q,S1.copy(w.s).multiplyScalar(Math.min(1,w.l*2.5)));put(w.k,M1,w.hot*.5,-.22,w.tn)}
     for(const k in kinds){const q=kinds[k];q.o.count=q.n;q.o.visible=q.n>0;if(q.n){q.o.instanceMatrix.needsUpdate=true;q.st.needsUpdate=q.tn.needsUpdate=true}}}
   const make=(t,T,x,y,z,hp)=>({t,T,tn:[...KL[t][R()*KL[t].length|0].map(v=>v*(.85+R()*.3)),R()],j:rig(t),x,z,y,h:T.h,hp,max:hp,cd:.8+R()*1.6,yaw:R()*6,ph:R()*9,sd:R()*9,see:0,side:R()<.5?-1:1,flash:0,stuck:0,chk:R()*.25,thk:R(),v:0,mv:0,wx:0,wz:0,kx:0,kz:0,pt:0,cr:0,rec:0,rs:1,kik:0,arm:0,wind:0,bur:0,gap:0,salvo:0,st:'',tm:0,hurtT:0,leap:0,ly:0,vy:0,dod:1,stomp:0,role:t==='loper'&&R()<.55?(R()<.5?1:-1):0});
-  return{make,update,draw,scatter,clear(){wreck.length=0;draw(0)},wreck,flank}}
+  return{make,update,toon,schot,draw,scatter,clear(){wreck.length=0;draw(0)},wreck,flank}}
