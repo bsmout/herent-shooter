@@ -11,7 +11,7 @@ function initKnal(E){
         else{o.x+=o.vx*h;o.y+=o.vy*h;o.z+=o.vz*h}const g=world.H(o.x,o.z,o.y)+.1;if(o.y<g){o.y=g;if(o.vy<0)o.vy*=-.35;o.vx*=.75;o.vz*=.75}
         if(o.t>.08)for(const b of bots)if(Math.hypot(b.x-o.x,b.z-o.z)<b.T.r+.2&&o.y>b.y-.4&&o.y<b.y+b.T.h+.2){raak=true;break}}
       o.s+=dt*Math.hypot(o.vx,o.vz)*1.6;o.m.position.set(o.x,o.y,o.z);o.m.rotation.set(o.s,o.s*.6,0);if(R()<dt*30)fx.puff(o.x,o.y+.1,o.z,{vy:.5,s:.07,e:.35,a:.25,r:.6,G:.6,b:.6,l:.6});
-      if(raak){scene.remove(o.m);nades.splice(i,1);boom(o.x,o.y+.2,o.z,9.5,240);E.deel(['b',o.x,o.y+.2,o.z,9.5,240])}}}
+      if(raak){scene.remove(o.m);nades.splice(i,1);boom(o.x,o.y+.2,o.z,9.5,240);E.deel(['b',o.x,o.y+.2,o.z,9.5,240,E.mijn()])}}}
 
   // ---- gasflessen
   const F=[],soort=[[0x2f6f9f,.155,.44],[0xc8541c,.155,.5],[0x8f1f1c,.15,.95],[0xb9b9b2,.14,.8]].map(([h,r,l])=>{const g=new THREE.Group,m=K(h),b=K(0x1b1c1d);cy(g,m,r,r,l,0,.06+l/2,0);cy(g,b,r*.9,r*.92,.06,0,.03,0);const d=new THREE.Mesh(new THREE.SphereGeometry(r,14,7,0,6.29,0,1.571),m);d.scale.y=.62;d.position.y=.06+l;g.add(d);cy(g,K(0xe2dfd2),r+.003,r+.003,l*.26,0,.06+l*.55,0);cy(g,K(0xd8a514),r+.004,r+.004,.035,0,.06+l*.72,0);const y=.06+l+r*.6;cy(g,K(0x9a8347),.022,.03,.09,0,y+.03,0);for(let i=0;i<5;i++){const a=.8+i*.95,p=new THREE.Mesh(new THREE.BoxGeometry(.05,.14,.014),m);p.position.set(Math.sin(a)*r*.62,y+.03,Math.cos(a)*r*.62);p.rotation.y=a;g.add(p)}const t=new THREE.Mesh(new THREE.TorusGeometry(r*.62,.012,5,16),m);t.rotation.x=Math.PI/2;t.position.y=y+.1;g.add(t);const[G,M]=verf(g,.35);return{G,M,h:y+.12,r,L:[]}});
