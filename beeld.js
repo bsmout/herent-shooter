@@ -1,0 +1,39 @@
+// Nabewerking van het beeld: gloed, lichtstralen van de zon, hittetrilling boven branden, druppels bij regen, schokgolven en gladde randen.
+// Gloed: 'dual filter' (M. Bjørge, ARM, SIGGRAPH 2015): telkens half zo groot en weer terug, dus vijf goedkope stappen.
+// Lichtstralen: radiaal uitgesmeerd vanaf de zon in beeld (Crytek-methode, zoals in GodRaysShader van three.js). Alles hier is eigen code.
+function initBeeld(E){
+  const{R,cam,SUN}=E,V2=THREE.Vector2,V4=THREE.Vector4,VS='varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}',mat=(u,f,o={})=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:u,vertexShader:VS,fragmentShader:'varying vec2 u0;'+f,...o});
+  const sc=new THREE.Scene,q=new THREE.Mesh(new THREE.PlaneGeometry(2,2));q.frustumCulled=false;sc.add(q);const oc=new THREE.OrthographicCamera,pas=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(sc,oc)};
+  let ft=null,rt=[],stralen=null,ruim=false;const db=new V2,O0=new V2,W=new THREE.Vector3,maak=(w,h)=>new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),{depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
+  // enkel wat echt fel is; vuur en lampen (warm of verzadigd) tellen sneller mee dan een witte wolk
+  const helder=mat({t:{value:null},p:{value:new V2},d:{value:.86}},`uniform sampler2D t;uniform vec2 p;uniform float d;vec3 f(vec2 u){vec3 c=texture2D(t,u).rgb;float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b)),w=c.r-c.b;return c*smoothstep(d,1.02,m+max(0.,w)*.16)*(.22+1.1*clamp((m-n)*1.3,0.,1.))*smoothstep(.12,.55,dot(c,vec3(.3,.59,.11)));}void main(){gl_FragColor=vec4(.25*(f(u0+p)+f(u0-p)+f(u0+vec2(p.x,-p.y))+f(u0+vec2(-p.x,p.y))),1.);}`);
+  const neer=mat({t:{value:null},p:{value:new V2}},'uniform sampler2D t;uniform vec2 p;void main(){gl_FragColor=(texture2D(t,u0)*4.+texture2D(t,u0+p)+texture2D(t,u0-p)+texture2D(t,u0+vec2(p.x,-p.y))+texture2D(t,u0+vec2(-p.x,p.y)))/8.;}');
+  const op=mat({t:{value:null},p:{value:new V2}},'uniform sampler2D t;uniform vec2 p;void main(){vec2 a=vec2(p.x,0.),b=vec2(0.,p.y);gl_FragColor=(texture2D(t,u0+a*2.)+texture2D(t,u0-a*2.)+texture2D(t,u0+b*2.)+texture2D(t,u0-b*2.)+2.*(texture2D(t,u0+p)+texture2D(t,u0-p)+texture2D(t,u0+vec2(p.x,-p.y))+texture2D(t,u0+vec2(-p.x,p.y))))/12.;}',{transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor});
+  const straal=mat({t:{value:null},z:{value:new V2},asp:{value:1},k:{value:0}},`uniform sampler2D t;uniform vec2 z;uniform float asp,k;void main(){vec2 d=(z-u0)/15.,u=u0+d*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);vec3 s=vec3(0.);float g=1.;for(int i=0;i<15;i++){vec3 c=texture2D(t,clamp(u,.002,.998)).rgb;float l=dot(c,vec3(.3,.59,.11)),e=length((u-z)*vec2(asp,1.));s+=c*smoothstep(.62,.95,l)*smoothstep(.62,.0,e)*g;g*=.93;u+=d;}float r=length((u0-z)*vec2(asp,1.));gl_FragColor=vec4(s/10.*vec3(1.,.86,.62)*k*smoothstep(1.15,.1,r),1.);}`);
+  const U={t:{value:null},bl:{value:null},gs:{value:null},p:{value:new V2},gk:{value:[0,1,2].map(()=>new V4)},ht:{value:[0,1,2].map(()=>new V4)},asp:{value:1},kb:{value:0},ks:{value:0},tijd:{value:0},nat:{value:0},vg:{value:.16},gr:{value:.16}};
+  const eind=mat(U,`uniform sampler2D t,bl,gs;uniform vec2 p;uniform vec4 gk[3],ht[3];uniform float asp,kb,ks,tijd,nat,vg,gr;const vec3 L=vec3(.299,.587,.114);
+ vec3 h3(vec2 c){return fract(sin(vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9))))*43758.5453);}
+ // druppels op de lens: elke cel krijgt er telkens een op een andere plek
+ vec2 druppel(vec2 u,float s,out float r){vec2 g=u*vec2(asp,1.)*s,c=floor(g);vec3 h=h3(c);float n=tijd*.28+h.z*9.,f=fract(n);h=h3(c+floor(n)*17.);vec2 o=fract(g)-.2-.6*h.xy;o.y+=f*f*.12;float a=(.05+.1*h.z)*smoothstep(0.,.05,f)*smoothstep(1.,.55,f)*step(h.x,nat*.55),d=length(o*vec2(1.,.82));r=smoothstep(a,a*.55,d)*step(.001,a);return-o*r/s*1.6;}
+ void main(){vec2 u=u0;for(int i=0;i<3;i++){vec4 k=gk[i];if(k.w<=0.)continue;vec2 e=(u0-k.xy)*vec2(asp,1.);float r=length(e)+1e-4,q=(r-k.z)/(.012+k.z*.16);u-=e/r/vec2(asp,1.)*exp(-q*q)*k.w;}
+ for(int i=0;i<3;i++){vec4 k=ht[i];if(k.w<=0.)continue;vec2 e=(u0-k.xy)*vec2(asp,1.)/k.z;e.y=e.y>0.?e.y*.45:e.y*1.6;float m=1.-smoothstep(.25,1.,length(e));if(m<=0.)continue;vec2 w=u0*vec2(asp,1.)/k.z;u+=m*k.w*vec2(sin(w.y*17.-tijd*9.+sin(w.x*11.+tijd*3.)*1.7),cos(w.x*13.+w.y*9.-tijd*7.))*k.z;}
+ float dr=0.;if(nat>.02){float a,b;u+=druppel(u0,7.,a)+druppel(u0+.37,13.,b);dr=max(a,b);}
+ vec3 m=texture2D(t,u).rgb;float a=dot(texture2D(t,u+vec2(-1.,-1.)*p).rgb,L),b=dot(texture2D(t,u+vec2(1.,-1.)*p).rgb,L),c=dot(texture2D(t,u+vec2(-1.,1.)*p).rgb,L),d=dot(texture2D(t,u+p).rgb,L),e=dot(m,L),lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));
+ if(hi-lo>=max(.035,hi*.1)){vec2 q=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078125),i=1./(min(abs(q.x),abs(q.y))+r);q=clamp(q*i,-8.,8.)*p;
+ vec3 A=.5*(texture2D(t,u+q*(1./3.-.5)).rgb+texture2D(t,u+q*(2./3.-.5)).rgb),B=A*.5+.25*(texture2D(t,u-q*.5).rgb+texture2D(t,u+q*.5).rgb);float l=dot(B,L);m=l<lo||l>hi?A:B;}
+ vec3 g=texture2D(bl,u).rgb*kb+texture2D(gs,u0).rgb*ks;m=1.-(1.-m)*(1.-clamp(g,0.,.92));m+=dr*.05;
+ m=mix(m,m*m*(3.-2.*m),gr);vec2 v=u0-.5;m*=1.-vg*smoothstep(.12,.62,dot(v,v)*1.6);gl_FragColor=vec4(m,1.);}`);
+  function maten(){R.getDrawingBufferSize(db);if(ft&&ft.image.width===db.x&&ft.image.height===db.y)return;ft&&ft.dispose();for(const r of rt)r.dispose();stralen&&stralen.dispose();ft=new THREE.FramebufferTexture(db.x,db.y);ft.minFilter=ft.magFilter=THREE.LinearFilter;rt=[4,8,16,32,64].map(k=>maak(db.x/k,db.y/k));stralen=maak(db.x/8,db.y/8);U.t.value=ft;U.p.value.set(1/db.x,1/db.y);U.bl.value=rt[0].texture;U.gs.value=stralen.texture}
+  const stap=(m,van,naar,k)=>{m.uniforms.t.value=van.texture;m.uniforms.p.value.set(k/van.width,k/van.height);pas(m,naar)};
+  // in beeld: [x, y, diepte] van een punt in de wereld
+  const plek=(x,y,z)=>{W.set(x,y,z);const d=W.distanceTo(cam.position);W.project(cam);return W.z>1||W.z<-1?null:[(W.x+1)/2,(W.y+1)/2,d]};
+  return{U,render(dt,o){maten();U.asp.value=cam.aspect;U.tijd.value=(U.tijd.value+dt)%500;const h=1/Math.tan(cam.fov*Math.PI/360)/2;
+    U.gk.value.forEach((v,i)=>{const g=o.schok[i];v.w=0;if(!g||g.t>=1)return;const p=plek(g.x,g.y,g.z);if(!p||p[2]>140)return;v.set(p[0],p[1],Math.min(1.6,g.r*h/Math.max(3,p[2])),Math.min(.035,.55/Math.max(8,p[2]))*(1-g.t)*(1-g.t)*g.zie)});
+    U.ht.value.forEach((v,i)=>{const s=o.vuur[i];v.w=0;if(!s)return;const p=plek(s.x,s.y+2.5,s.z);if(!p||p[2]>90||p[2]<2)return;v.set(p[0],p[1],Math.min(.7,6*h/p[2]),.0042*Math.min(1,30/p[2]))});
+    U.nat.value=o.binnen?0:o.regen;U.kb.value=o.binnen?.16:.85+.85*o.nacht;helder.uniforms.d.value=.86-.42*o.nacht;U.gr.value=.16*(1-o.nacht);
+    R.setRenderTarget(null);R.copyFramebufferToTexture(O0,ft);const ac=R.autoClear;R.autoClear=false;
+    helder.uniforms.t.value=ft;helder.uniforms.p.value.set(1/db.x,1/db.y);pas(helder,rt[0]);for(let i=0;i<4;i++)stap(neer,rt[i],rt[i+1],1);for(let i=4;i>0;i--)stap(op,rt[i],rt[i-1],.5);
+    // zon in beeld en niet achter ons of achter de wolken
+    W.copy(SUN).normalize();const e=cam.matrixWorld.elements,vo=-(W.x*e[8]+W.y*e[9]+W.z*e[10]);let k=0;if(vo>.25&&!o.binnen){W.multiplyScalar(500).add(cam.position).project(cam);straal.uniforms.z.value.set((W.x+1)/2,(W.y+1)/2);const ver=Math.max(Math.abs(W.x),Math.abs(W.y));k=(1-o.nacht)*(1-o.grijs*.9)*Math.max(0,Math.min(1,(1.9-ver)*1.2))}
+    U.ks.value=k>.12?1:0;if(k>.12){straal.uniforms.t.value=ft;straal.uniforms.asp.value=cam.aspect;straal.uniforms.k.value=k*.78;pas(straal,stralen)}
+    pas(eind,null);R.autoClear=ac},get stand(){return{kb:U.kb.value,ks:U.ks.value,ht:U.ht.value.map(v=>+v.w.toFixed(4)),nat:U.nat.value}},warm(){maten();for(const m of[helder,neer,op,straal,eind]){q.material=m;R.compile(sc,oc)}void ruim}}}
