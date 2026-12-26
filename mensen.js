@@ -20,6 +20,6 @@ function initMensen(scene,data,im){
       const k=m.af*n,a=Math.floor(k)%n;m.rij=r0+a;const dx=m.x-cx,dz=m.z-cz,d=Math.hypot(dx,dz);if(m.over>0)m.over-=dt;if(d>130||d>12&&dx*fx+dz*fz<-6||t.m.count>=MAX)continue;
       const j=t.m.count++;if(m.over>0)t.h.setXYZ(j,m.oud,m.rij,1-m.over/.22);else t.h.setXYZ(j,r0+a,r0+(a+1)%n,n>1?k-Math.floor(k):0);
       Q.setFromEuler(E.set(-(m.val||0),m.yaw,0,'YXZ'));M.compose(P.set(m.x,m.y+(m.val||0)*.09,m.z),Q,S.setScalar(m.lengte));t.m.setMatrixAt(j,M);
-      if(c==='mik'&&m.rol==='agent'&&pi.count<MAX){M.multiply(new THREE.Matrix4().makeTranslation(0,1.44,.62));pi.setMatrixAt(pi.count++,M)}}
+      if((c==='mik'||m.speler)&&c==='mik'&&(m.rol==='agent'||m.speler)&&pi.count<MAX){M.multiply(new THREE.Matrix4().makeTranslation(0,1.44,.62));pi.setMatrixAt(pi.count++,M)}}
     for(const t of types)if(t.m.count){t.h.needsUpdate=t.m.instanceMatrix.needsUpdate=true}pi.instanceMatrix.needsUpdate=true}
   return{geef,teken,types}}

@@ -98,4 +98,6 @@ Vliegtuigen: `vlieg.js` laat geregeld een passagiersvliegtuig (zelfgemaakt model
 
 Eigen helikopter: `helico.js` zoekt bij elk begin een open plek binnen 90 m en zet daar een landingsplaats met een helikopter (zelfgemaakt model). F = instappen, E stijgen, Shift dalen, G doelzoekende raket, vuurknop = boordkanon. Op de landingsplaats wordt hij hersteld en herladen; na een crash staat er na 25 seconden een nieuwe. In opdrachten is hij er niet.
 
+Samen spelen: `samen.js`, 2 tot 4 spelers, rechtstreeks verbonden via WebRTC (PeerJS van cdnjs, met de gratis publieke PeerJS-dienst om elkaar te vinden). Een speler is gastheer; meedoen kan met een code, een link (`#samen=CODE`) of via de lijst "Nu aan het spelen" (zes vaste adressen `slagomherent-plek-1` tot `-6`; de gastheer kan zich daaruit weghalen). Gedeeld worden: spelers, auto's, fietsen en helikopters waar iemand mee rijdt, schoten, ontploffingen, wrakken en ingestorte gebouwen. Nog niet gedeeld: robots, verkeer, voorbijgangers en vliegtuigen. Alles wat binnenkomt wordt nagekeken.
+
 Online: GitHub Pages toont de branch `master` op https://bsmout.github.io/herent-shooter/. `.nojekyll` laat alle bestanden ongewijzigd doorgaan.

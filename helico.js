@@ -70,7 +70,8 @@ function initHelico(E){
   // camera schuin achter de helikopter; het kruis wijst precies waar je schiet
   function zicht(dt){if(!h.aan)return false;cam.rotation.set(P.pitch,P.yaw,0);kv.set(0,0,-1).applyEuler(cam.rotation);const r=E.aim?9.5:13.5,bx=c.p.x,by=c.p.y+4.3,bz=c.p.z,d=Math.max(3,Math.min(r,world.ray(bx,by,bz,-kv.x,-kv.y,-kv.z,r+.5)-.5));h.ka=d;cp.set(bx-kv.x*d,by-kv.y*d,bz-kv.z*d);const y=H(cp.x,cp.z)+.6;if(cp.y<y)cp.y=y;cam.position.copy(cp);cam.fov+=((E.aim?44:70+Math.hypot(h.vx,h.vz)*.28)-cam.fov)*Math.min(1,dt*6);return true}
   const plek=(x,y,z)=>new THREE.Vector3(x,y,z).applyEuler(g.rotation).add(c.p);
-  return{c,h,plaats,near,neem,uit,update,altijd,zicht,hoogte,get aan(){return h.aan},get kan(){return h.aan&&!h.val&&h.toer>.5},mond:()=>plek(3.3,-1.08,0),voor:()=>(h.ka||13)+3,
+  const kopie=()=>{const k=g.clone();k.visible=false;k.rotation.order='YZX';return k};
+  return{kopie,c,h,plaats,near,neem,uit,update,altijd,zicht,hoogte,get aan(){return h.aan},get kan(){return h.aan&&!h.val&&h.toer>.5},mond:()=>plek(3.3,-1.08,0),voor:()=>(h.ka||13)+3,
     raket(){if(!h.aan||h.val||h.rT>0)return null;if(h.rk<1&&!P.god){bp(.06,.06,300,200);h.rT=.3;return null}if(!P.god)h.rk--;h.rT=.32;h.kant=-(h.kant||1);E.hud();return plek(1.1,-.62,h.kant*1.58)},
     punten(dot){if(h.er){if(!h.aan&&!h.weg)dot(c.p.x,c.p.z,'#ffd21f',6);else if(h.aan)dot(h.px,h.pz,'#ffd21f',4)}},
     stil(){if(mot&&E.ac)mot.u.gain.setTargetAtTime(0,E.ac.currentTime,.05)},
