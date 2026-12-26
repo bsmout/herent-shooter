@@ -63,7 +63,9 @@ function buildWorld(W,A,scene,renderer){
   // brug van de Rijweg over de spoorweg: H geeft het wegdek, behalve voor wie er met zijn hoogte y onderdoor gaat
   const brug=(()=>{const r=W.roads.find(r=>r.br&&r.n==='Rijweg');if(!r)return null;const p=r.p,n=p.length,l=Math.hypot(p[n-2]-p[0],p[n-1]-p[1]),ux=(p[n-2]-p[0])/l,uz=(p[n-1]-p[1])/l,x=p[0]-ux*2.5,z=p[1]-uz*2.5,L=l+5;return{x,z,ux,uz,L,B:5.3,a:H0(x,z),b:H0(x+ux*L,z+uz*L)}})();
   const dek=(x,z)=>{if(!brug)return null;const dx=x-brug.x,dz=z-brug.z,l=dx*brug.ux+dz*brug.uz;return l<0||l>brug.L||Math.abs(dx*brug.uz-dz*brug.ux)>brug.B?null:brug.a+(brug.b-brug.a)*l/brug.L};
-  const H=(x,z,y)=>{let h=H0(x,z);const d=dek(x,z);if(d!==null&&!(y<d-1.6))h=Math.max(h,d);return pAan?h+opPuin(x,z):h};
+  const H=(x,z,y)=>{let h=H0(x,z);const d=dek(x,z);if(d!==null&&!(y<d-1.6))h=Math.max(h,d);if(z>455&&z<510&&SPOOR.perron(W,x,z))h+=SPOOR.HOOG;return pAan?h+opPuin(x,z):h};
+  // hoogte van de sporen; in het oosten liggen ze op een brug over de ringweg
+  const spoorY=(x,z)=>{const h=H0(x,z);if(x<SPOOR.BX)return h;const l=SPOOR.lijnen(W).reduce((b,l)=>Math.abs(SPOOR.zOp(l,x)-z)<Math.abs(SPOOR.zOp(b,x)-z)?l:b),a=H0(SPOOR.BX,SPOOR.zOp(l,SPOOR.BX)),b=H0(525.5,SPOOR.zOp(l,525.5));return Math.max(h,a+(b-a)*(x-SPOOR.BX)/(525.5-SPOOR.BX))};
   // hoogte van het zichtbare wegdek boven de grond: rijweg, boordsteen, stoep of pad
   const vloer=(x,z)=>{let h=0;for(const r of W.roads){const c=/^(primary|secondary|tertiary|unclassified|residential|living_street)/.test(r.t),p=r.p,m=r.w/2+(c?1.6:0);for(let i=0;i+3<p.length;i+=2){const vx=p[i+2]-p[i],vz=p[i+3]-p[i+1],t=Math.max(0,Math.min(1,((x-p[i])*vx+(z-p[i+1])*vz)/(vx*vx+vz*vz||1))),d=Math.hypot(p[i]+vx*t-x,p[i+1]+vz*t-z);if(d<m)h=Math.max(h,d<r.w/2?(c?.12:.08):d<r.w/2+.17?.085:.05)}}return h};
   const T2=(img,srgb)=>{const t=new THREE.Texture(img);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
@@ -249,7 +251,7 @@ function buildWorld(W,A,scene,renderer){
     const D=[],aux=[layer,w,1,rnd()*20];for(let i=0;i+3<pts.length;i+=2){const x=pts[i],z=pts[i+1],X=pts[i+2],Z=pts[i+3],L=Math.hypot(X-x,Z-z),n=Math.max(1,Math.ceil(L/2.5));for(let k=0;k<n;k++)D.push([x+(X-x)*k/n,z+(Z-z)*k/n])}D.push(pts.slice(-2));
     let s=0,prev=null;const c=Math.max(1,Math.ceil(w/2.4));
     D.forEach((p,i)=>{const a=D[Math.max(0,i-1)],b=D[Math.min(D.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;if(i)s+=Math.hypot(p[0]-a[0],p[1]-a[1]);
-      const row=[];for(let k=0;k<=c;k++){const t=off-w/2+w*k/c,x=p[0]+nx*t,z=p[1]+nz*t;row.push([[x,H(x,z,laag)+lift,z],len?[k/c,s/len]:[w*k/c,s]])}
+      const row=[];for(let k=0;k<=c;k++){const t=off-w/2+w*k/c,x=p[0]+nx*t,z=p[1]+nz*t;row.push([[x,(o===rail?spoorY(x,z):H(x,z,laag))+lift,z],len?[k/c,s/len]:[w*k/c,s]])}
       if(prev)for(let k=0;k<c;k++)o.quad(prev[k][0],prev[k+1][0],row[k+1][0],row[k][0],prev[k][1],prev[k+1][1],row[k+1][1],row[k][1],col,aux);prev=row})};
   // fotomateriaal langs de weg, met slijtage, vlekken en een goot aan de rand
   const pave=o=>patch(new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-o,polygonOffsetUnits:-o*2}),s=>rep(s,'#include <color_fragment>',`
@@ -291,7 +293,7 @@ function buildWorld(W,A,scene,renderer){
   // bomen: echte bladeren op kaartjes, of kale wintertakken
   const groen=initGroen({scene,atlas:A.groen,schors:A.schors,H});for(let i=0;i<526;i++)rnd(); // zelfde toevalsreeks als vroeger, zodat straatmeubels op hun plaats blijven
   const trees=[];
-  for(let i=0;i<W.trees.length;i+=3){const[x,z,h]=W.trees.slice(i,i+3);if(A.gevelData.k&&[[125.7,468.7,182.1,461.7,5.5],[155.3,502.4,220.8,494,5.5],[160,91,202,94.5,9],[-102.3,150,-100.7,161,4.5]].some(([a,b,c,d,r])=>{const q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(x-a-(c-a)*q,z-b-(d-b)*q)<r}))continue;const y=H(x,z),r=rnd(),w=Math.min(h*.34,4.4)*(.85+rnd()*.3),t=.8+rnd()*.4,own={x,y,z,h,w:Math.max(1.2,w),blad:r>=.42,parts:[]};trees.push(own);pole(x,z,.3);
+  for(let i=0;i<W.trees.length;i+=3){const[x,z,h]=W.trees.slice(i,i+3);if(SPOOR.lijnen(W).some((l,k)=>{const q=SPOOR.zOp(l,x);return Math.abs(q-z)<4.2||k%2===0&&x>SPOOR.PX0-3&&x<SPOOR.PX1+3&&z>q&&z<q+11}))continue;if(A.gevelData.k&&[[125.7,468.7,182.1,461.7,5.5],[155.3,502.4,220.8,494,5.5],[160,91,202,94.5,9],[-102.3,150,-100.7,161,4.5]].some(([a,b,c,d,r])=>{const q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(x-a-(c-a)*q,z-b-(d-b)*q)<r}))continue;const y=H(x,z),r=rnd(),w=Math.min(h*.34,4.4)*(.85+rnd()*.3),t=.8+rnd()*.4,own={x,y,z,h,w:Math.max(1.2,w),blad:r>=.42,parts:[]};trees.push(own);pole(x,z,.3);
     const q=rnd()*6;let c=1;if(r>=.42&&r<.72)c=.85+rnd()*.35;
     // kale bomen, herfstkleuren, nog groene bomen en enkele sparren
     groen.boom(own,r<.3?5:r<.42?6:r<.52?2:r<.62?3:r<.72?4:h>5&&r>.93?7:r<.86?0:1,t*c,q)}
@@ -358,5 +360,5 @@ function buildWorld(W,A,scene,renderer){
   const onRoad=(x,z)=>{let b=1e9,o=null;for(const r of W.roads)if(car.has(r.t))for(let i=0;i+3<r.p.length;i+=2){const mx=(r.p[i]+r.p[i+2])/2,mz=(r.p[i+1]+r.p[i+3])/2,L=Math.hypot(r.p[i]-r.p[i+2],r.p[i+1]-r.p[i+3]),d=Math.hypot(mx-x,mz-z);if(L>8&&d<b&&!blocked(mx,mz)){b=d;o={x:mx,z:mz,a:Math.atan2(-(r.p[i+2]-r.p[i]),-(r.p[i+3]-r.p[i+1]))}}}return o};
   // zachte grond? 0 = weg of verharding, 1 = gras of aarde (zelfde kleurproef als in de grondshader)
   const zacht=(()=>{const n=768,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(A.ground,0,0,n,n);const d=g.getImageData(0,0,n,n).data,l=v=>(v/255)**2.2;return(x,z)=>{if(vloer(x,z))return 0;const i=Math.floor((x-W.x0)/W.bw*n),j=Math.floor((z-W.z0)/W.bh*n);if(i<0||j<0||i>=n||j>=n)return 1;const k=(j*n+i)*4,R=l(d[k]),G=l(d[k+1]),B=l(d[k+2]);if(G-R*.55-B*.55>.004)return 1;const m=Math.max(R,G,B);return(m-Math.min(R,G,B))/Math.max(m,.02)>.32?1:0}})();
-  return{zacht,groen,hedges,autos:AU,trees,lamps,puin,puinWeg,opPuin,gevelData:A.gevelData,leven,hallen,bmats,bmesh,fm,segs,ruit:{mask:mask.image,fotos},seg,segs,pole,cars,bins:leven?leven.bins:[],panes:leven?leven.panes:[],H,vloer,ray,hit,push,flow,fieldAt,step,ringCell,field:r=>mkField(!!r),spot,street,onRoad,blocked,wx,wz,bw,bh,binnen,cull,skyTex,skyOff,COMMON,U,stats:{segs:segs.length,cars:cars.length,lamps:lamps.length,signs:sp.length,hedges:hedges.length}};
+  return{spoorY,zacht,groen,hedges,autos:AU,trees,lamps,puin,puinWeg,opPuin,gevelData:A.gevelData,leven,hallen,bmats,bmesh,fm,segs,ruit:{mask:mask.image,fotos},seg,segs,pole,cars,bins:leven?leven.bins:[],panes:leven?leven.panes:[],H,vloer,ray,hit,push,flow,fieldAt,step,ringCell,field:r=>mkField(!!r),spot,street,onRoad,blocked,wx,wz,bw,bh,binnen,cull,skyTex,skyOff,COMMON,U,stats:{segs:segs.length,cars:cars.length,lamps:lamps.length,signs:sp.length,hedges:hedges.length}};
 }

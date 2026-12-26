@@ -38,7 +38,7 @@ function initNacht(E){
   function stand(){const a=kl(0,1,n*2),b=kl(0,1,n*2-1);zon.copy(ZON).lerp(ROOD,a).lerp(MAAN,b);luchtk.copy(LD).lerp(LN,n);grond.copy(GD).lerp(GN,n);return{zon,lucht:luchtk,grond,mist:MIST,zi:n<.5?1-.72*a:.28-.05*b,hi:1-.57*n}}
   function update(dt){t+=dt;n+=kl(-dt/16,dt/16,doel-n);toon()}
   let kt=0;
-  function toon(){U.nk.value=n;U.lmA.value=Math.max(kl(0,1,(n-.35)*3),E.storm());U.zl.value=E.auto||!lamp?0:kl(0,1,(n-.5)*3);pt.visible=n>.2;if(n>.01)lichten();else U.dN.value=0;if(U.lmA.value>0&&--kt<0){kt=20;maakKaart()}
+  function toon(){U.nk.value=n;U.lmA.value=Math.max(kl(0,1,(n-.35)*3),E.storm());U.zl.value=E.auto&&!E.auto.tank||!lamp?0:kl(0,1,(n-.5)*3);pt.visible=n>.2;if(n>.01)lichten();else U.dN.value=0;if(U.lmA.value>0&&--kt<0){kt=20;maakKaart()}
     for(const[m,i]of std)m.envMapIntensity=i*(1-.85*n);const l=lokaal()*U.lmA.value;for(const[o,i,c]of vl){o.intensity=i*(1-.74*n+n*l*.4);o.color.copy(c).lerp(n>.5&&l>.3?ROOD:MAAN,n*.35)}fx.nacht.value=n}
   const kies=()=>{doel=keuze==='wissel'?plan:keuze==='nacht'?1:0};
   return{U,pars,code,stand,update,toon,extra,som,get n(){return n},get keuze(){return keuze},zaklamp(){lamp=!lamp;return lamp},meteen(){n=doel;toon()},
