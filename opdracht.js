@@ -34,7 +34,7 @@ function initOpdracht(E){
   // vertrekpunt van de inwoners: op straat, zo'n 100 m stappen van de kerk, aan de kant van De Wildeman
   let begin3=null;const vertrek=()=>{const k=poi('kerk'),v=maakVeld(k.x,k.z),w=W.poi.wildeman;let b=1e9,r=null;for(const c of v.reach){const p=v.pos(c),f=v.fieldAt(...p);if(f<66||f>72)continue;const o=world.onRoad(...p),e=Math.hypot(o.x-p[0],o.z-p[1]);const d=Math.hypot(p[0]-w[1],p[1]-w[2])+e*3;if(d<b){b=d;r={x:p[0],z:p[1],a:Math.atan2(-(k.x-p[0]),-(k.z-p[1]))}}}return r||k};
   const M=[
-    {nacht:1,weer:'zon',uitleg:'Hou de robots weg van het station, tot de versterking er is',plek:()=>poi('station'),
+    {nacht:1,weer:'zon',uitleg:'Hou de vijand weg van het station, tot de versterking er is',plek:()=>poi('station'),
       start(){const p=W.poi.station;mik=mikpunt(doel.x,doel.z,13);data.b=gebouw(p[1],p[2]);if(data.b)data.b.hit=-99;t=90;sp=1},
       stap(dt){t-=dt;if((sp-=dt)<0){sp=t>60?2.6:2;if(bots.length<11&&t>6)stuur(soort(),.25,.8,R()<.7)}if(t<48&&!data.reus){data.reus=true;stuur('reus',.4,.9);E.msg('Een reus! Mik op zijn kop',2)}if(t<=0)return true},
       tekst:()=>`Versterking over ${Math.max(0,Math.ceil(t))} s`,balk:()=>hp,verlies:'Het station is verloren.'},
