@@ -54,6 +54,8 @@ Weer: `weer.js` (onweer, sneeuw die blijft liggen, lantaarns die aangaan, blikse
 
 O.L.V.-plein 56 (gebouw 404, Huize Meulemans) gebruikt sinds deze versie de foto "Olv-plein 56" van Likke-D (Wikimedia Commons, CC BY-SA 4.0), met bijgemaakte plint, poort en dakkapellen.
 
+Leger: `leger.js`, aan of uit met de knop **Leger** in het menu. Zes soldaten, twee tanks en twee gevechtshelikopters vechten mee in de golven, de opdrachten en bij samen spelen (niet in de vrije modus). Vijanden mikken ook op hen (`b.mik` met `leger:true`), wie sneuvelt wordt na een halve minuut vervangen. Hun ontploffingen (`legerKnal` in `game.js`) raken enkel vijanden en geparkeerde auto's. Punten zijn alleen voor wat je zelf neerschiet, en met het leger erbij telt je score niet voor het record. De soldaten komen uit `tools/leger_haal.py`, `leger_zetom.js` en `leger_pak.py`; `info.hand` in `mensen.json` zegt per houding waar de handen het geweer vasthouden.
+
 Mensen: `mensen.js` tekent Microsoft Rocketbox-modellen (MIT, zie `ROCKETBOX-LICENSE.txt`). `mensen.json` bevat geometrie en botmatrices per houding, `mens_*.webp` de texturen. Gemaakt met `tools/mensen_haal.py`, `mensen_zetom.js` en `mensen_pak.py`.
 
 Auto's: `autos.js` tekent de modellen uit `autos.json` en `auto_*.webp` (makers en licenties in `autos.md`), dichtbij in detail en veraf in een lichte versie. Gemaakt met `tools/auto_*`. Huizen worden in `world.js` op het hoogste punt van hun grond gezet.

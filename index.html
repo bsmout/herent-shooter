@@ -72,7 +72,7 @@ small{font-size:13px;line-height:1.35;display:block}small a{color:var(--blue)}
 <p style="margin-bottom:6px"><b id="waar">Waar begin je?</b></p>
 <div class="row" id="starts"></div>
 <div class="row" id="taken" hidden></div>
-<div class="row"><button id="vijand" title="Tegen wie vecht je?">Vijanden: robots</button><button id="graad" title="Rustig: minder en zwakkere robots, en je verdraagt veel meer">Moeilijkheid: normaal</button><button id="god" title="Je kan niet doodgaan en je munitie raakt niet op. Telt niet voor het record.">Onsterfelijk: uit</button><button id="weer" title="Wisselend: elke golf ander weer">Weer: wisselend</button><button id="tijd" title="Wisselend: na enkele golven valt de nacht">Tijd: wisselend</button></div>
+<div class="row"><button id="vijand" title="Tegen wie vecht je?">Vijanden: robots</button><button id="leger" title="Soldaten, tanks en gevechtshelikopters vechten met je mee. Telt niet voor het record.">Leger: uit</button><button id="graad" title="Rustig: minder en zwakkere robots, en je verdraagt veel meer">Moeilijkheid: normaal</button><button id="god" title="Je kan niet doodgaan en je munitie raakt niet op. Telt niet voor het record.">Onsterfelijk: uit</button><button id="weer" title="Wisselend: elke golf ander weer">Weer: wisselend</button><button id="tijd" title="Wisselend: na enkele golven valt de nacht">Tijd: wisselend</button></div>
 <button class="go" id="go">Start</button>
 <dl><dt>ZQSD / WASD</dt><dd>lopen</dd><dt>Pijltjes</dt><dd>draaien, vooruit, achteruit</dd><dt>Spatie of muis links</dt><dd>schieten</dd><dt>Muis rechts</dt><dd>richten</dd><dt>Shift, E</dt><dd>sprinten, springen</dd><dt>1 2 3 4 of wiel, R</dt><dd>wapen, herladen</dd><dt>G</dt><dd>granaat gooien</dd><dt>F</dt><dd>fiets, auto, tank of hulpdienst nemen</dd><dt>In de helikopter</dt><dd>E stijgen, Shift dalen, G raket</dd><dt>In de tank</dt><dd>G kanon of mitrailleur</dd><dt>Remmen op snelheid</dt><dd>driften met de auto</dd><dt>B</dt><dd>binnengaan, winkelen, overvallen of eten stelen (vrij rondlopen)</dd><dt>H</dt><dd>sirene aan of uit</dd><dt>L</dt><dd>zaklamp</dd><dt>Esc</dt><dd>pauze</dd></dl>
 <div class="row"><button id="qual">Beeld: mooi</button><button id="snd">Geluid: aan</button><button id="bloed">Bloed: aan</button></div></div>
@@ -82,11 +82,11 @@ small{font-size:13px;line-height:1.35;display:block}small a{color:var(--blue)}
 <script>
 // Na een update haalt de browser alle bestanden opnieuw op. Anders mengt hij oude, bewaarde bestanden met nieuwe en crasht het laden.
 // Verhoog VERSIE bij elke update.
-(()=>{const VERSIE='2026-12-28-1',K='herent-versie';let oud=null;try{oud=localStorage.getItem(K)}catch(e){}
+(()=>{const VERSIE='2026-12-28-2',K='herent-versie';let oud=null;try{oud=localStorage.getItem(K)}catch(e){}
   const eigen=window.fetch.bind(window),lokaal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),mode=oud!==VERSIE?'reload':lokaal?'no-cache':'default'; // op localhost altijd nakijken of een bestand veranderd is
   window.fetch=(u,o)=>typeof u==='string'&&!/^[a-z]+:|^\/\//i.test(u)?eigen(u,{...o,cache:mode}):eigen(u,o);
   window.herentGeladen=()=>{try{localStorage.setItem(K,VERSIE)}catch(e){}};
-  const S=['trein.js', 'street.js', 'groen.js', 'bakens.js', 'plekken.js', 'world.js', 'fx.js', 'knal.js', 'brand.js', 'sloop.js', 'extra.js', 'autos.js', 'mensen.js', 'bloed.js', 'verkeer.js', 'nacht.js', 'weer.js', 'opdracht.js', 'beeld.js', 'super.js', 'binnen.js', 'vrij.js', 'wezens.js', 'robots.js', 'helico.js', 'tank.js', 'rijden.js', 'wapens.js', 'zoeker.js', 'vlieg.js', 'samen.js', 'game.js'];
+  const S=['trein.js', 'street.js', 'groen.js', 'bakens.js', 'plekken.js', 'world.js', 'fx.js', 'knal.js', 'brand.js', 'sloop.js', 'extra.js', 'autos.js', 'mensen.js', 'bloed.js', 'verkeer.js', 'nacht.js', 'weer.js', 'opdracht.js', 'beeld.js', 'super.js', 'binnen.js', 'vrij.js', 'wezens.js', 'robots.js', 'helico.js', 'tank.js', 'rijden.js', 'wapens.js', 'zoeker.js', 'vlieg.js', 'leger.js', 'samen.js', 'game.js'];
   const start=()=>{for(const n of S){const e=document.createElement('script');e.src=n;e.async=false;document.body.appendChild(e)}};
   if(mode==='default')start();else Promise.all(S.map(n=>fetch(n).then(r=>r.arrayBuffer()).catch(()=>0))).then(start)})();
 </script>

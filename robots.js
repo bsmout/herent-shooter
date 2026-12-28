@@ -82,7 +82,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.85),clamp(vS.x,0.,1.)*.75);`)
       // omsingelen: twee doelpunten links en rechts van de lijn tussen jou en de groep
       let cx=0,cz=0,n=0;for(const b of bots)if(!b.T.fly){cx+=b.x-P.x;cz+=b.z-P.z;n++}if(n>1){const a=Math.atan2(cz,cx);flank.forEach((f,i)=>{const g=world.ringCell(a+(i?-1:1)*1.9);if(g){f.flow(...g);f.ok=true}else f.ok=false})}else flank[0].ok=flank[1].ok=false}
     const lk=E.look();
-    for(const b of[...bots]){const P=b.mik||E.P,F=b.mik?b.mik.veld:world,raak=(d,x,z)=>b.mik?b.mik.speler?E.treffer(b.mik,d,x,z):E.schade(d,b.T.big>3):ouch(d,x,z),T=b.T,dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz)||.01,ey=b.y+(T.fly?0:b.h*.78),dy=P.y+1.3-ey,D=Math.hypot(d,dy)||1;b.cd-=dt;b.see-=dt;b.flash-=dt;b.hurtT-=dt;b.tm-=dt;b.pt=lerp(b.pt,b.los?Math.atan2(dy,d):0,Math.min(1,dt*6));
+    for(const b of[...bots]){const P=b.mik||E.P,F=b.mik?b.mik.veld:world,raak=(d,x,z)=>b.mik?b.mik.leger?b.mik.pijn(d,x,z):b.mik.speler?E.treffer(b.mik,d,x,z):E.schade(d,b.T.big>3):ouch(d,x,z),T=b.T,dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz)||.01,ey=b.y+(T.fly?0:b.h*.78),dy=P.y+1.3-ey,D=Math.hypot(d,dy)||1;b.cd-=dt;b.see-=dt;b.flash-=dt;b.hurtT-=dt;b.tm-=dt;b.pt=lerp(b.pt,b.los?Math.atan2(dy,d):0,Math.min(1,dt*6));
       b.chk-=dt;if(b.chk<0){b.chk=.2+R()*.06;b.los=D<70&&world.ray(b.x,ey,b.z,dx/D,dy/D,dz/D,D)>=D-.05;if(b.los)b.see=2.2}
       let ux=0,uz=0,sp=T.sp*(1+Math.min(.4,E.wave*.025));b.duck=false;const busy=b.wind>0||b.bur>0;
       if(T.fly){const w=d>15?1:d<9?-1:0,q=b.side;ux=dx/d*w-dz/d*.7*q;uz=dz/d*w+dx/d*.7*q;const ty=Math.max(world.H(b.x,b.z)+(b.los?4.2:15)+Math.sin(E.time*1.7+b.sd),P.y+2);b.y+=(ty-b.y)*dt*1.5;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;if(R()<dt*.3)b.side*=-1;
